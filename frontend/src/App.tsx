@@ -13,6 +13,68 @@ const DashboardPage = lazy(() =>
   })),
 );
 
+const LessonsPage = lazy(() =>
+  import('./features/student/pages/LessonsPage').then(({ LessonsPage: page }) => ({
+    default: page,
+  })),
+);
+
+const LessonDetailsPage = lazy(() =>
+  import('./features/student/pages/LessonDetailsPage').then(({ LessonDetailsPage: page }) => ({
+    default: page,
+  })),
+);
+
+const AssignmentsPage = lazy(() =>
+  import('./features/student/pages/AssignmentsPage').then(({ AssignmentsPage: page }) => ({
+    default: page,
+  })),
+);
+
+const AssignmentDetailsPage = lazy(() =>
+  import('./features/student/pages/AssignmentDetailsPage').then(
+    ({ AssignmentDetailsPage: page }) => ({
+      default: page,
+    }),
+  ),
+);
+
+const QuizzesPage = lazy(() =>
+  import('./features/student/pages/QuizzesPage').then(({ QuizzesPage: page }) => ({
+    default: page,
+  })),
+);
+
+const QuizDetailsPage = lazy(() =>
+  import('./features/student/pages/QuizDetailsPage').then(({ QuizDetailsPage: page }) => ({
+    default: page,
+  })),
+);
+
+const AssistantsPage = lazy(() =>
+  import('./features/student/pages/AssistantsPage').then(({ AssistantsPage: page }) => ({
+    default: page,
+  })),
+);
+
+function RouteSuspense({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense
+      fallback={
+        <div
+          className="flex items-center gap-2 py-12 text-sm text-muted-foreground"
+          role="status"
+        >
+          <LoaderCircle className="size-4 animate-spin text-primary" />
+          Загружаем пространство…
+        </div>
+      }
+    >
+      {children}
+    </Suspense>
+  );
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -25,19 +87,73 @@ export default function App() {
             <Route
               path="/dashboard"
               element={
-                <Suspense
-                  fallback={
-                    <div
-                      className="flex items-center gap-2 py-12 text-sm text-muted-foreground"
-                      role="status"
-                    >
-                      <LoaderCircle className="size-4 animate-spin text-primary" />
-                      Загружаем пространство…
-                    </div>
-                  }
-                >
+                <RouteSuspense>
                   <DashboardPage />
-                </Suspense>
+                </RouteSuspense>
+              }
+            />
+            <Route
+              path="/dashboard/lessons"
+              element={
+                <RouteSuspense>
+                  <LessonsPage />
+                </RouteSuspense>
+              }
+            />
+            <Route
+              path="/dashboard/courses/:courseId"
+              element={
+                <RouteSuspense>
+                  <LessonsPage />
+                </RouteSuspense>
+              }
+            />
+            <Route
+              path="/dashboard/lessons/:lessonId"
+              element={
+                <RouteSuspense>
+                  <LessonDetailsPage />
+                </RouteSuspense>
+              }
+            />
+            <Route
+              path="/dashboard/assignments"
+              element={
+                <RouteSuspense>
+                  <AssignmentsPage />
+                </RouteSuspense>
+              }
+            />
+            <Route
+              path="/dashboard/assignments/:assignmentId"
+              element={
+                <RouteSuspense>
+                  <AssignmentDetailsPage />
+                </RouteSuspense>
+              }
+            />
+            <Route
+              path="/dashboard/quizzes"
+              element={
+                <RouteSuspense>
+                  <QuizzesPage />
+                </RouteSuspense>
+              }
+            />
+            <Route
+              path="/dashboard/quizzes/:quizId"
+              element={
+                <RouteSuspense>
+                  <QuizDetailsPage />
+                </RouteSuspense>
+              }
+            />
+            <Route
+              path="/dashboard/assistants"
+              element={
+                <RouteSuspense>
+                  <AssistantsPage />
+                </RouteSuspense>
               }
             />
           </Route>

@@ -5,7 +5,9 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { getAccessToken, setAccessToken } from '@/common/api/tokenStorage';
 
 vi.mock('@/features/auth/hooks/auth/useCurrentUser', () => ({
-  useCurrentUser: () => ({ data: { userId: 'user-1', email: 'user@example.com' } }),
+  useCurrentUser: () => ({
+    data: { userId: 'user-1', login: 'alisa.student', email: 'user@example.com', role: 'STUDENT' },
+  }),
 }));
 
 import { DashboardLayout } from './DashboardLayout';
@@ -38,9 +40,15 @@ describe('DashboardLayout', () => {
     cleanup();
   });
 
-  it('renders the authenticated workspace header and outlet content', () => {
+  it('renders the student sidebar items, header, and outlet content', () => {
     renderLayout();
 
+    expect(screen.getByText('kids in tech')).toBeTruthy();
+    expect(screen.getByText('Мой мир')).toBeTruthy();
+    expect(screen.getByText('Мои уроки')).toBeTruthy();
+    expect(screen.getByText('Мои задания')).toBeTruthy();
+    expect(screen.getByText('Мои тесты')).toBeTruthy();
+    expect(screen.getByText('ИИ-помощники')).toBeTruthy();
     expect(screen.getByText('Защищённая область')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Профиль user@example.com' })).toBeTruthy();
   });

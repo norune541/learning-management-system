@@ -155,29 +155,6 @@ export class ParentProgressDynamicsPointDto {
   completionPercent!: number | null;
 }
 
-export class ParentChildProgressResponseDto {
-  @ApiProperty({ type: ParentChildDto })
-  child!: ParentChildDto;
-
-  @ApiProperty({ type: ParentProgressSummaryDto })
-  summary!: ParentProgressSummaryDto;
-
-  @ApiProperty({ type: [ParentCourseProgressDto] })
-  byCourse!: ParentCourseProgressDto[];
-
-  @ApiProperty({ type: [ParentAssignmentStatusDto] })
-  assignments!: ParentAssignmentStatusDto[];
-
-  @ApiProperty({ type: [ParentProgressDynamicsPointDto] })
-  dynamics!: ParentProgressDynamicsPointDto[];
-
-  @ApiProperty({ type: () => ParentQuizSummaryDto })
-  quizSummary!: ParentQuizSummaryDto;
-
-  @ApiProperty({ type: () => [ParentQuizItemDto] })
-  quizzes!: ParentQuizItemDto[];
-}
-
 export class ParentQuizSummaryDto {
   @ApiProperty({ example: 3 })
   totalQuizzes!: number;
@@ -251,4 +228,27 @@ export class ParentQuizItemDto {
 
   @ApiProperty({ example: 'Хорошая работа! Повтори работу резистора.' })
   recommendation!: string;
+}
+
+export class ParentChildProgressResponseDto {
+  @ApiProperty({ type: ParentChildDto })
+  child!: ParentChildDto;
+
+  @ApiProperty({ type: ParentProgressSummaryDto })
+  summary!: ParentProgressSummaryDto;
+
+  @ApiProperty({ type: [ParentCourseProgressDto] })
+  byCourse!: ParentCourseProgressDto[];
+
+  @ApiProperty({ type: [ParentAssignmentStatusDto] })
+  assignments!: ParentAssignmentStatusDto[];
+
+  @ApiProperty({ type: [ParentProgressDynamicsPointDto] })
+  dynamics!: ParentProgressDynamicsPointDto[];
+
+  @ApiProperty({ type: ParentQuizSummaryDto })
+  quizSummary!: ParentQuizSummaryDto;
+
+  @ApiProperty({ type: [ParentQuizItemDto] })
+  quizzes!: ParentQuizItemDto[];
 }
