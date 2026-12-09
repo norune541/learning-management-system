@@ -1,6 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
 
+const FILE_ATTACHMENT_SELECT = {
+  id: true,
+  originalName: true,
+  mimeType: true,
+  sizeBytes: true,
+} as const;
+
 @Injectable()
 export class LearningDao {
   constructor(private readonly prisma: PrismaService) {}
@@ -19,6 +26,18 @@ export class LearningDao {
       where: { teacherId },
       select: { courseId: true, groupId: true },
     });
+  }
+
+  findTeacherCourseGroups(teacherId: string, courseId: string) {
+    return this.prisma.teacherAssignment
+      .findMany({
+        where: { teacherId, courseId },
+        select: {
+          group: { select: { id: true, name: true } },
+        },
+        orderBy: { group: { name: 'asc' } },
+      })
+      .then((rows) => rows.map((row) => row.group));
   }
 
   findCourseIdsForGroups(groupIds: string[]) {
@@ -79,6 +98,9 @@ export class LearningDao {
         ...(publishedOnly ? { publishedAt: { not: null } } : {}),
       },
       orderBy: { createdAt: 'asc' },
+      include: {
+        file: { select: FILE_ATTACHMENT_SELECT },
+      },
     });
   }
 
@@ -110,14 +132,35 @@ export class LearningDao {
     return this.prisma.lesson.create({ data });
   }
 
+  updateLesson(
+    lessonId: string,
+    data: {
+      title?: string;
+      summary?: string;
+      orderIndex?: number;
+      publishedAt?: Date | null;
+    },
+  ) {
+    return this.prisma.lesson.update({
+      where: { id: lessonId },
+      data,
+    });
+  }
+
   createMaterial(data: {
     lessonId: string;
     ownerId: string;
+    fileId: string | null;
     title: string;
     content: string;
     publishedAt: Date | null;
   }) {
-    return this.prisma.material.create({ data });
+    return this.prisma.material.create({
+      data,
+      include: {
+        file: { select: FILE_ATTACHMENT_SELECT },
+      },
+    });
   }
 
   findMaterialById(materialId: string) {
@@ -125,6 +168,7 @@ export class LearningDao {
       where: { id: materialId },
       include: {
         lesson: { select: { id: true, courseId: true } },
+        file: { select: FILE_ATTACHMENT_SELECT },
       },
     });
   }
@@ -134,12 +178,16 @@ export class LearningDao {
     data: {
       title?: string;
       content?: string;
+      fileId?: string | null;
       publishedAt?: Date | null;
     },
   ) {
     return this.prisma.material.update({
       where: { id: materialId },
       data,
+      include: {
+        file: { select: FILE_ATTACHMENT_SELECT },
+      },
     });
   }
 }

@@ -6,6 +6,7 @@ import {
 import type { AuthenticatedUser } from '../../../common/types/authenticated-user.js';
 import type { AssignmentDetailsDto } from '../dto/homework.dto.js';
 import { HomeworkDao } from '../homework.dao.js';
+import { toSubmissionDto } from './submission-mapper.js';
 
 @Injectable()
 export class GetAssignmentDetailsUseCase {
@@ -63,27 +64,7 @@ export class GetAssignmentDetailsUseCase {
       description: assignment.description,
       dueAt: assignment.dueAt,
       publishedAt: assignment.publishedAt,
-      submissions: submissions.map((submission) => ({
-        id: submission.id,
-        assignmentId: submission.assignmentId,
-        studentId: submission.student.id,
-        studentLogin: submission.student.login,
-        studentFirstName: submission.student.firstName,
-        studentLastName: submission.student.lastName,
-        version: submission.version,
-        status: submission.status,
-        answerText: submission.answerText,
-        submittedAt: submission.submittedAt,
-        review: submission.review
-          ? {
-              id: submission.review.id,
-              teacherId: submission.review.teacherId,
-              decision: submission.review.decision,
-              comment: submission.review.comment,
-              reviewedAt: submission.review.reviewedAt,
-            }
-          : null,
-      })),
+      submissions: submissions.map(toSubmissionDto),
     };
   }
 }

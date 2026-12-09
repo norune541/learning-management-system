@@ -5,12 +5,17 @@ import {
 } from '@nestjs/common';
 import type { CreateSubmissionDto } from '@ktech/shared';
 import type { AuthenticatedUser } from '../../../common/types/authenticated-user.js';
+import { FilesDao } from '../../files/files.dao.js';
 import type { SubmissionDto } from '../dto/homework.dto.js';
 import { HomeworkDao } from '../homework.dao.js';
+import { toSubmissionDto } from './submission-mapper.js';
 
 @Injectable()
 export class SubmitHomeworkUseCase {
-  constructor(private readonly homeworkDao: HomeworkDao) {}
+  constructor(
+    private readonly homeworkDao: HomeworkDao,
+    private readonly filesDao: FilesDao,
+  ) {}
 
   async execute(
     user: AuthenticatedUser,
@@ -29,24 +34,17 @@ export class SubmitHomeworkUseCase {
       );
     }
 
+    if (input.fileId) {
+      await this.filesDao.assertFileAttachableByUser(input.fileId, user.userId);
+    }
+
     const created = await this.homeworkDao.createNextSubmissionVersion(
       assignmentId,
       user.userId,
       input.answerText,
+      input.fileId ?? null,
     );
 
-    return {
-      id: created.id,
-      assignmentId: created.assignmentId,
-      studentId: created.student.id,
-      studentLogin: created.student.login,
-      studentFirstName: created.student.firstName,
-      studentLastName: created.student.lastName,
-      version: created.version,
-      status: created.status,
-      answerText: created.answerText,
-      submittedAt: created.submittedAt,
-      review: null,
-    };
+    return toSubmissionDto(created);
   }
 }

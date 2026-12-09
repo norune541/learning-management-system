@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Param,
+  Patch,
   Post,
   Query,
   UseGuards,
@@ -22,22 +23,24 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { z } from 'zod';
 
 import {
   createAssignmentSchema,
   createReviewSchema,
   createSubmissionSchema,
   listTeacherReviewQueueQuerySchema,
+  updateAssignmentSchema,
   type CreateAssignmentDto,
   type CreateReviewDto,
   type CreateSubmissionDto,
   type ListTeacherReviewQueueQueryDto,
+  type UpdateAssignmentDto,
 } from '@ktech/shared';
 
 import { CurrentUser } from '../../common/auth/current-user.decorator.js';
 import { Roles } from '../../common/auth/roles.decorator.js';
 import { RolesGuard } from '../../common/auth/roles.guard.js';
+import { uuidParamSchema } from '../../common/schemas/uuid-param.schema.js';
 import type { AuthenticatedUser } from '../../common/types/authenticated-user.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import {
@@ -48,6 +51,7 @@ import {
   CreateSubmissionRequestDto,
   SubmissionDto,
   TeacherReviewQueueItemDto,
+  UpdateAssignmentRequestDto,
 } from './dto/homework.dto.js';
 import { CreateAssignmentUseCase } from './use-cases/create-assignment.js';
 import { GetAssignmentDetailsUseCase } from './use-cases/get-assignment-details.js';
@@ -55,8 +59,7 @@ import { ListAssignmentsUseCase } from './use-cases/list-assignments.js';
 import { ListTeacherReviewQueueUseCase } from './use-cases/list-teacher-review-queue.js';
 import { ReviewSubmissionUseCase } from './use-cases/review-submission.js';
 import { SubmitHomeworkUseCase } from './use-cases/submit-homework.js';
-
-const uuidParamSchema = z.string().uuid();
+import { UpdateAssignmentUseCase } from './use-cases/update-assignment.js';
 
 @ApiTags('homework')
 @ApiBearerAuth()
@@ -67,6 +70,7 @@ const uuidParamSchema = z.string().uuid();
 export class HomeworkController {
   constructor(
     private readonly createAssignmentUseCase: CreateAssignmentUseCase,
+    private readonly updateAssignmentUseCase: UpdateAssignmentUseCase,
     private readonly listAssignmentsUseCase: ListAssignmentsUseCase,
     private readonly getAssignmentDetailsUseCase: GetAssignmentDetailsUseCase,
     private readonly submitHomeworkUseCase: SubmitHomeworkUseCase,
@@ -110,6 +114,26 @@ export class HomeworkController {
     @Body({ schema: createAssignmentSchema }) body: CreateAssignmentDto,
   ) {
     return this.createAssignmentUseCase.execute(user, body);
+  }
+
+  @Patch('assignments/:assignmentId')
+  @Roles('TEACHER')
+  @ApiOperation({
+    summary: 'Update or publish an existing homework assignment',
+  })
+  @ApiParam({ name: 'assignmentId', format: 'uuid' })
+  @ApiBody({ type: UpdateAssignmentRequestDto })
+  @ApiOkResponse({ type: AssignmentListItemDto })
+  @ApiBadRequestResponse({
+    description: 'Invalid assignmentId or request body',
+  })
+  @ApiNotFoundResponse({ description: 'Assignment not found' })
+  updateAssignment(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('assignmentId', { schema: uuidParamSchema }) assignmentId: string,
+    @Body({ schema: updateAssignmentSchema }) body: UpdateAssignmentDto,
+  ) {
+    return this.updateAssignmentUseCase.execute(user, assignmentId, body);
   }
 
   @Get('assignments')

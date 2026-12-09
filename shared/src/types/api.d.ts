@@ -13,6 +13,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Register a starter student account */
         post: operations["AuthController_register"];
         delete?: never;
         options?: never;
@@ -29,6 +30,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Sign in with login or email and password */
         post: operations["AuthController_login"];
         delete?: never;
         options?: never;
@@ -43,6 +45,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get authenticated user profile and role */
         get: operations["AuthController_me"];
         put?: never;
         post?: never;
@@ -68,6 +71,281 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/files/upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload a private attachment (PDF, DOCX, PNG, JPEG, TXT, INO up to 20 MB) */
+        post: operations["FilesController_uploadFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/files/{fileId}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download a private attachment after server-side access checks */
+        get: operations["FilesController_downloadFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/learning/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List courses accessible to the authenticated user */
+        get: operations["LearningController_listCourses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/learning/courses/{courseId}/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List groups assigned to the teacher for a course */
+        get: operations["LearningController_listCourseGroups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/learning/courses/{courseId}/lessons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List lessons for a course */
+        get: operations["LearningController_listCourseLessons"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/learning/lessons/{lessonId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get lesson details with visible materials and assignments */
+        get: operations["LearningController_getLessonDetails"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update or publish an existing lesson */
+        patch: operations["LearningController_updateLesson"];
+        trace?: never;
+    };
+    "/api/learning/lessons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a lesson in an assigned course */
+        post: operations["LearningController_createLesson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/learning/lessons/{lessonId}/materials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a learning material for a lesson */
+        post: operations["LearningController_createMaterial"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/learning/materials/{materialId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update or publish an existing learning material */
+        patch: operations["LearningController_updateMaterial"];
+        trace?: never;
+    };
+    "/api/homework/reviews/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List homework submissions in the teacher review queue */
+        get: operations["HomeworkController_listReviewQueue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/homework/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List homework assignments visible to the current user */
+        get: operations["HomeworkController_listAssignments"];
+        put?: never;
+        /** Create a homework assignment for a lesson and assigned group */
+        post: operations["HomeworkController_createAssignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/homework/assignments/{assignmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get assignment details and submission version history */
+        get: operations["HomeworkController_getAssignmentDetails"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update or publish an existing homework assignment */
+        patch: operations["HomeworkController_updateAssignment"];
+        trace?: never;
+    };
+    "/api/homework/assignments/{assignmentId}/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit homework solution (creates next version on rework) */
+        post: operations["HomeworkController_submitHomework"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/homework/submissions/{submissionId}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve or return a submitted homework version with comment */
+        post: operations["HomeworkController_reviewSubmission"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/parent/children": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List children linked to the authenticated parent */
+        get: operations["ParentController_listChildren"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/parent/children/{studentId}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get read-only homework progress and metrics for a linked child */
+        get: operations["ParentController_getChildProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -75,14 +353,23 @@ export interface components {
         AuthUserResponseDto: {
             /** @example 550e8400-e29b-41d4-a716-446655440000 */
             id: string;
+            /** @example alisa.student */
+            login: string;
             /**
              * Format: email
-             * @example user@example.com
+             * @example alisa@kidsintech.local
              */
-            email: string;
-            /** @example Alex */
+            email: string | null;
+            /**
+             * @example STUDENT
+             * @enum {string}
+             */
+            role: "STUDENT" | "TEACHER" | "PARENT";
+            /** @example true */
+            active: boolean;
+            /** @example Алиса */
             firstName: string | null;
-            /** @example Kim */
+            /** @example Иванова */
             lastName: string | null;
             /**
              * Format: date-time
@@ -103,11 +390,18 @@ export interface components {
         CurrentUserResponseDto: {
             /** @example 550e8400-e29b-41d4-a716-446655440000 */
             userId: string;
+            /** @example alisa.student */
+            login: string;
             /**
              * Format: email
-             * @example user@example.com
+             * @example alisa@kidsintech.local
              */
-            email: string;
+            email: string | null;
+            /**
+             * @example STUDENT
+             * @enum {string}
+             */
+            role: "STUDENT" | "TEACHER" | "PARENT";
         };
         TerminusHealthIndicatorResult: {
             /**
@@ -159,6 +453,532 @@ export interface components {
                 };
             };
         };
+        FileMetadataDto: {
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            id: string;
+            /** @example svetofor.ino */
+            originalName: string;
+            /** @example text/plain */
+            mimeType: string;
+            /** @example 1024 */
+            sizeBytes: number;
+            /**
+             * Format: date-time
+             * @example 2026-12-09T12:00:00.000Z
+             */
+            createdAt: string;
+        };
+        CourseSummaryDto: {
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            id: string;
+            /**
+             * @example ARDUINO
+             * @enum {string}
+             */
+            slug: "ECOLOGY" | "ENTREPRENEURSHIP" | "ARDUINO" | "JOURNALISM";
+            /** @example Arduino */
+            title: string;
+            /** @example Схемы, датчики и первые умные устройства своими руками. */
+            description: string;
+            /** @example #E3E8FF */
+            accentColor: string;
+            /** @example cpu */
+            iconName: string;
+            /** @example 3 */
+            lessonsCount: number;
+        };
+        CourseGroupDto: {
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            id: string;
+            /** @example Лаборатория 1 (7–9 лет) */
+            name: string;
+        };
+        LessonSummaryDto: {
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            courseId: string;
+            /** @example Урок 1. Светофор на светодиодах */
+            title: string;
+            /** @example Собираем схему с тремя светодиодами и учимся управлять пинами. */
+            summary: string;
+            /** @example 1 */
+            orderIndex: number;
+            /**
+             * Format: date-time
+             * @example 2026-12-01T10:00:00.000Z
+             */
+            publishedAt: string | null;
+        };
+        FileAttachmentDto: {
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            id: string;
+            /** @example svetofor.ino */
+            originalName: string;
+            /** @example text/plain */
+            mimeType: string;
+            /** @example 1024 */
+            sizeBytes: number;
+        };
+        MaterialDto: {
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            lessonId: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            ownerId: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            fileId: string | null;
+            file: components["schemas"]["FileAttachmentDto"] | null;
+            /** @example Памятка по подключению резистора */
+            title: string;
+            /** @example Подключай длинную ножку светодиода через резистор 220 Ом. */
+            content: string;
+            /**
+             * Format: date-time
+             * @example 2026-12-01T10:00:00.000Z
+             */
+            publishedAt: string | null;
+            /**
+             * Format: date-time
+             * @example 2026-12-01T10:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @example 2026-12-01T10:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        LessonAssignmentSummaryDto: {
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            groupId: string;
+            /** @example Опиши порядок мигания светофора */
+            title: string;
+            /** @example Напиши шаги программы для зелёного, жёлтого и красного сигналов. */
+            description: string;
+            /**
+             * Format: date-time
+             * @example 2026-12-08T18:00:00.000Z
+             */
+            dueAt: string | null;
+            /**
+             * Format: date-time
+             * @example 2026-12-01T10:00:00.000Z
+             */
+            publishedAt: string | null;
+        };
+        LessonDetailsDto: {
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            courseId: string;
+            /** @example Arduino */
+            courseTitle: string;
+            /** @example Урок 1. Светофор на светодиодах */
+            title: string;
+            /** @example Собираем схему с тремя светодиодами и учимся управлять пинами. */
+            summary: string;
+            /** @example 1 */
+            orderIndex: number;
+            /**
+             * Format: date-time
+             * @example 2026-12-01T10:00:00.000Z
+             */
+            publishedAt: string | null;
+            materials: components["schemas"]["MaterialDto"][];
+            assignments: components["schemas"]["LessonAssignmentSummaryDto"][];
+        };
+        SubmissionReviewDto: {
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            teacherId: string;
+            /**
+             * @example APPROVED
+             * @enum {string}
+             */
+            decision: "APPROVED" | "REVISION_REQUIRED";
+            /** @example Отличная работа! */
+            comment: string;
+            /**
+             * Format: date-time
+             * @example 2026-12-02T12:00:00.000Z
+             */
+            reviewedAt: string;
+        };
+        TeacherReviewQueueItemDto: {
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            submissionId: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            assignmentId: string;
+            /** @example Опиши порядок мигания светофора */
+            assignmentTitle: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            lessonId: string;
+            /** @example Урок 1. Светофор на светодиодах */
+            lessonTitle: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            courseId: string;
+            /** @example Arduino */
+            courseTitle: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            groupId: string;
+            /** @example Лаборатория 1 (7–9 лет) */
+            groupName: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            studentId: string;
+            /** @example alisa.student */
+            studentLogin: string;
+            /** @example Алиса */
+            studentFirstName: string | null;
+            /** @example Иванова */
+            studentLastName: string | null;
+            /** @example 1 */
+            version: number;
+            /**
+             * @example SUBMITTED
+             * @enum {string}
+             */
+            status: "SUBMITTED" | "APPROVED" | "REVISION_REQUIRED";
+            /** @example Мой ответ на задание... */
+            answerText: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            fileId: string | null;
+            file: components["schemas"]["FileAttachmentDto"] | null;
+            /**
+             * Format: date-time
+             * @example 2026-12-01T15:30:00.000Z
+             */
+            submittedAt: string;
+            review: components["schemas"]["SubmissionReviewDto"] | null;
+        };
+        AssignmentListItemDto: {
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            lessonId: string;
+            /** @example Урок 1. Светофор на светодиодах */
+            lessonTitle: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            courseId: string;
+            /**
+             * @example ARDUINO
+             * @enum {string}
+             */
+            courseSlug: "ECOLOGY" | "ENTREPRENEURSHIP" | "ARDUINO" | "JOURNALISM";
+            /** @example Arduino */
+            courseTitle: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            groupId: string;
+            /** @example Лаборатория 1 (7–9 лет) */
+            groupName: string;
+            /** @example Опиши порядок мигания светофора */
+            title: string;
+            /** @example Напиши шаги программы для трёх светодиодов. */
+            description: string;
+            /**
+             * Format: date-time
+             * @example 2026-12-15T18:00:00.000Z
+             */
+            dueAt: string | null;
+            /**
+             * Format: date-time
+             * @example 2026-12-01T10:00:00.000Z
+             */
+            publishedAt: string | null;
+            /**
+             * @example NOT_SUBMITTED
+             * @enum {string}
+             */
+            currentStatus: "NOT_SUBMITTED" | "SUBMITTED" | "APPROVED" | "REVISION_REQUIRED";
+            /** @example 1 */
+            latestVersion: number | null;
+        };
+        SubmissionDto: {
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            assignmentId: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            studentId: string;
+            /** @example alisa.student */
+            studentLogin: string;
+            /** @example Алиса */
+            studentFirstName: string | null;
+            /** @example Иванова */
+            studentLastName: string | null;
+            /** @example 1 */
+            version: number;
+            /**
+             * @example SUBMITTED
+             * @enum {string}
+             */
+            status: "SUBMITTED" | "APPROVED" | "REVISION_REQUIRED";
+            /** @example Мой ответ на задание... */
+            answerText: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            fileId: string | null;
+            file: components["schemas"]["FileAttachmentDto"] | null;
+            /**
+             * Format: date-time
+             * @example 2026-12-01T15:30:00.000Z
+             */
+            submittedAt: string;
+            review: components["schemas"]["SubmissionReviewDto"] | null;
+        };
+        AssignmentDetailsDto: {
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            lessonId: string;
+            /** @example Урок 1. Светофор на светодиодах */
+            lessonTitle: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            courseId: string;
+            /** @example Arduino */
+            courseTitle: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            groupId: string;
+            /** @example Лаборатория 1 (7–9 лет) */
+            groupName: string;
+            /** @example Опиши порядок мигания светофора */
+            title: string;
+            /** @example Напиши шаги программы для трёх светодиодов. */
+            description: string;
+            /**
+             * Format: date-time
+             * @example 2026-12-15T18:00:00.000Z
+             */
+            dueAt: string | null;
+            /**
+             * Format: date-time
+             * @example 2026-12-01T10:00:00.000Z
+             */
+            publishedAt: string | null;
+            submissions: components["schemas"]["SubmissionDto"][];
+        };
+        ParentChildDto: {
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            studentId: string;
+            /** @example alisa.student */
+            login: string;
+            /** @example Алиса */
+            firstName: string | null;
+            /** @example Иванова */
+            lastName: string | null;
+            /**
+             * @example [
+             *       "Лаборатория 1 (7–9 лет)"
+             *     ]
+             */
+            groups: string[];
+        };
+        ParentProgressSummaryDto: {
+            /** @example 4 */
+            assignedCount: number;
+            /** @example 3 */
+            submittedCount: number;
+            /** @example 2 */
+            approvedCount: number;
+            /** @example 1 */
+            pendingReviewCount: number;
+            /** @example 0 */
+            revisionRequiredCount: number;
+            /** @example 1 */
+            notSubmittedCount: number;
+            /** @example 2 */
+            incompleteCount: number;
+            /**
+             * @description Percentage of approved assignments over assigned; null when assignedCount is 0 (display as "Нет данных")
+             * @example 50
+             */
+            completionPercent: number | null;
+        };
+        ParentCourseProgressDto: {
+            /** @example 4 */
+            assignedCount: number;
+            /** @example 3 */
+            submittedCount: number;
+            /** @example 2 */
+            approvedCount: number;
+            /** @example 1 */
+            pendingReviewCount: number;
+            /** @example 0 */
+            revisionRequiredCount: number;
+            /** @example 1 */
+            notSubmittedCount: number;
+            /** @example 2 */
+            incompleteCount: number;
+            /**
+             * @description Percentage of approved assignments over assigned; null when assignedCount is 0 (display as "Нет данных")
+             * @example 50
+             */
+            completionPercent: number | null;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            courseId: string;
+            /**
+             * @example ARDUINO
+             * @enum {string}
+             */
+            courseSlug: "ECOLOGY" | "ENTREPRENEURSHIP" | "ARDUINO" | "JOURNALISM";
+            /** @example Arduino */
+            courseTitle: string;
+        };
+        ParentAssignmentStatusDto: {
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            assignmentId: string;
+            /** @example Опиши порядок мигания светофора */
+            assignmentTitle: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            courseId: string;
+            /** @example Arduino */
+            courseTitle: string;
+            /** @example Урок 1. Светофор на светодиодах */
+            lessonTitle: string;
+            /**
+             * @example APPROVED
+             * @enum {string}
+             */
+            status: "NOT_SUBMITTED" | "SUBMITTED" | "APPROVED" | "REVISION_REQUIRED";
+            /** @example 2 */
+            latestVersion: number | null;
+            /**
+             * Format: date-time
+             * @example 2026-12-01T15:30:00.000Z
+             */
+            latestSubmittedAt: string | null;
+            /**
+             * Format: date-time
+             * @example 2026-12-02T12:00:00.000Z
+             */
+            latestReviewedAt: string | null;
+        };
+        ParentChildProgressResponseDto: {
+            child: components["schemas"]["ParentChildDto"];
+            summary: components["schemas"]["ParentProgressSummaryDto"];
+            byCourse: components["schemas"]["ParentCourseProgressDto"][];
+            assignments: components["schemas"]["ParentAssignmentStatusDto"][];
+        };
     };
     responses: never;
     parameters: never;
@@ -178,6 +998,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    login?: string;
                     /** Format: email */
                     email: string;
                     password: string;
@@ -203,7 +1024,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description An account with this email already exists */
+            /** @description An account with this login or email already exists */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -222,15 +1043,14 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    /** Format: email */
-                    email: string;
+                    login: string;
                     password: string;
                 };
             };
         };
         responses: {
             /** @description Login successful */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -245,7 +1065,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid email or password */
+            /** @description Invalid login or password */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -354,6 +1174,961 @@ export interface operations {
                         details?: unknown;
                     } & components["schemas"]["TerminusHealthCheckResult"];
                 };
+            };
+        };
+    };
+    FilesController_uploadFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileMetadataDto"];
+                };
+            };
+            /** @description Missing file, empty file, or unsupported file format */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role or file access */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Uploaded file exceeds maximum allowed size */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FilesController_downloadFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Binary file stream */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Invalid fileId UUID */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role or file access */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description File not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    LearningController_listCourses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseSummaryDto"][];
+                };
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role or resource access */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    LearningController_listCourseGroups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseGroupDto"][];
+                };
+            };
+            /** @description Invalid courseId UUID */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role or resource access */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    LearningController_listCourseLessons: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonSummaryDto"][];
+                };
+            };
+            /** @description Invalid courseId UUID */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role or resource access */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    LearningController_getLessonDetails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lessonId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonDetailsDto"];
+                };
+            };
+            /** @description Invalid lessonId UUID */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role or resource access */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Lesson not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    LearningController_updateLesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lessonId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title?: string;
+                    summary?: string;
+                    orderIndex?: number;
+                    publish?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonSummaryDto"];
+                };
+            };
+            /** @description Invalid lessonId or request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role or resource access */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Lesson not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    LearningController_createLesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    courseId: string;
+                    title: string;
+                    summary: string;
+                    /** @default 1 */
+                    orderIndex?: number;
+                    /** @default false */
+                    publish?: boolean;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonSummaryDto"];
+                };
+            };
+            /** @description Request body failed validation */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role or resource access */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    LearningController_createMaterial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lessonId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title: string;
+                    content: string;
+                    /** Format: uuid */
+                    fileId?: string;
+                    /** @default false */
+                    publish?: boolean;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialDto"];
+                };
+            };
+            /** @description Invalid lessonId or request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role or resource access */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Lesson not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    LearningController_updateMaterial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                materialId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title?: string;
+                    content?: string;
+                    /** Format: uuid */
+                    fileId?: string | null;
+                    publish?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialDto"];
+                };
+            };
+            /** @description Invalid materialId or request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role or resource access */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Material not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    HomeworkController_listReviewQueue: {
+        parameters: {
+            query?: {
+                courseId?: string;
+                lessonId?: string;
+                status?: "SUBMITTED" | "APPROVED" | "REVISION_REQUIRED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherReviewQueueItemDto"][];
+                };
+            };
+            /** @description Invalid query filters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role or resource access */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    HomeworkController_listAssignments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentListItemDto"][];
+                };
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role or resource access */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    HomeworkController_createAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    lessonId: string;
+                    /** Format: uuid */
+                    groupId: string;
+                    title: string;
+                    description: string;
+                    /** Format: date-time */
+                    dueAt?: string;
+                    /** @default true */
+                    publish?: boolean;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentListItemDto"];
+                };
+            };
+            /** @description Request body failed validation */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role or resource access */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Lesson not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    HomeworkController_getAssignmentDetails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentDetailsDto"];
+                };
+            };
+            /** @description Invalid assignmentId UUID */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role or resource access */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Assignment not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    HomeworkController_updateAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title?: string;
+                    description?: string;
+                    /** Format: date-time */
+                    dueAt?: string | null;
+                    publish?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentListItemDto"];
+                };
+            };
+            /** @description Invalid assignmentId or request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role or resource access */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Assignment not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    HomeworkController_submitHomework: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default  */
+                    answerText?: string;
+                    /** Format: uuid */
+                    fileId?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionDto"];
+                };
+            };
+            /** @description Invalid assignmentId or request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role or resource access */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Assignment not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Latest submission is awaiting review or already approved */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    HomeworkController_reviewSubmission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submissionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    decision: "APPROVED" | "REVISION_REQUIRED";
+                    comment: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionDto"];
+                };
+            };
+            /** @description Invalid submissionId or request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role or resource access */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Submission not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Submission is not awaiting review */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ParentController_listChildren: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParentChildDto"][];
+                };
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only linked parents can access child progress */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ParentController_getChildProgress: {
+        parameters: {
+            query?: {
+                courseId?: string;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParentChildProgressResponseDto"];
+                };
+            };
+            /** @description Invalid studentId or query filters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only linked parents can access child progress */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

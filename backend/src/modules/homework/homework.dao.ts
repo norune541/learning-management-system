@@ -3,8 +3,16 @@ import type {
   ListTeacherReviewQueueQueryDto,
   ReviewDecisionDto,
 } from '@ktech/shared';
-import { SubmissionStatus } from '../../../generated/prisma/enums.js';
+import { isPrismaUniqueConstraintError } from '../../common/prisma/prisma-errors.js';
+import { SubmissionStatus } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+
+const FILE_ATTACHMENT_SELECT = {
+  id: true,
+  originalName: true,
+  mimeType: true,
+  sizeBytes: true,
+} as const;
 
 @Injectable()
 export class HomeworkDao {
@@ -86,6 +94,31 @@ export class HomeworkDao {
     });
   }
 
+  updateAssignment(
+    assignmentId: string,
+    data: {
+      title?: string;
+      description?: string;
+      dueAt?: Date | null;
+      publishedAt?: Date | null;
+    },
+  ) {
+    return this.prisma.assignment.update({
+      where: { id: assignmentId },
+      data,
+      include: {
+        lesson: {
+          select: {
+            id: true,
+            title: true,
+            course: { select: { id: true, slug: true, title: true } },
+          },
+        },
+        group: { select: { id: true, name: true } },
+      },
+    });
+  }
+
   findAssignmentsForStudent(studentId: string, groupIds: string[]) {
     if (groupIds.length === 0) {
       return Promise.resolve([]);
@@ -155,6 +188,7 @@ export class HomeworkDao {
         student: {
           select: { id: true, login: true, firstName: true, lastName: true },
         },
+        file: { select: FILE_ATTACHMENT_SELECT },
         review: true,
       },
     });
@@ -164,6 +198,7 @@ export class HomeworkDao {
     assignmentId: string,
     studentId: string,
     answerText: string,
+    fileId: string | null,
   ) {
     return this.prisma.$transaction(async (tx) => {
       const latest = await tx.submission.findFirst({
@@ -183,21 +218,32 @@ export class HomeworkDao {
 
       const nextVersion = (latest?.version ?? 0) + 1;
 
-      return tx.submission.create({
-        data: {
-          assignmentId,
-          studentId,
-          version: nextVersion,
-          status: SubmissionStatus.SUBMITTED,
-          answerText,
-        },
-        include: {
-          student: {
-            select: { id: true, login: true, firstName: true, lastName: true },
+      try {
+        return await tx.submission.create({
+          data: {
+            assignmentId,
+            studentId,
+            fileId,
+            version: nextVersion,
+            status: SubmissionStatus.SUBMITTED,
+            answerText,
           },
-          review: true,
-        },
-      });
+          include: {
+            student: {
+              select: { id: true, login: true, firstName: true, lastName: true },
+            },
+            file: { select: FILE_ATTACHMENT_SELECT },
+            review: true,
+          },
+        });
+      } catch (error) {
+        if (isPrismaUniqueConstraintError(error)) {
+          throw new ConflictException(
+            'A newer submission version was already created; please retry',
+          );
+        }
+        throw error;
+      }
     });
   }
 
@@ -233,6 +279,7 @@ export class HomeworkDao {
         student: {
           select: { id: true, login: true, firstName: true, lastName: true },
         },
+        file: { select: FILE_ATTACHMENT_SELECT },
         review: true,
         assignment: {
           select: {
@@ -284,26 +331,36 @@ export class HomeworkDao {
         );
       }
 
-      const review = await tx.review.create({
-        data: {
-          submissionId,
-          teacherId,
-          decision,
-          comment,
-        },
-      });
-
-      const updated = await tx.submission.update({
-        where: { id: submissionId },
-        data: { status: decision },
-        include: {
-          student: {
-            select: { id: true, login: true, firstName: true, lastName: true },
+      try {
+        const review = await tx.review.create({
+          data: {
+            submissionId,
+            teacherId,
+            decision,
+            comment,
           },
-        },
-      });
+        });
 
-      return { ...updated, review };
+        const updated = await tx.submission.update({
+          where: { id: submissionId },
+          data: { status: decision },
+          include: {
+            student: {
+              select: { id: true, login: true, firstName: true, lastName: true },
+            },
+            file: { select: FILE_ATTACHMENT_SELECT },
+          },
+        });
+
+        return { ...updated, review };
+      } catch (error) {
+        if (isPrismaUniqueConstraintError(error)) {
+          throw new ConflictException(
+            'Only submissions awaiting review can be reviewed',
+          );
+        }
+        throw error;
+      }
     });
   }
 }

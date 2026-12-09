@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
+import { isPrismaUniqueConstraintError } from '../../common/prisma/prisma-errors.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { CreateUser } from './dto/create-user.dto.js';
 
@@ -6,8 +7,17 @@ import type { CreateUser } from './dto/create-user.dto.js';
 export class UserDao {
   constructor(private readonly prisma: PrismaService) {}
 
-  createUser(input: CreateUser) {
-    return this.prisma.user.create({ data: input });
+  async createUser(input: CreateUser) {
+    try {
+      return await this.prisma.user.create({ data: input });
+    } catch (error) {
+      if (isPrismaUniqueConstraintError(error)) {
+        throw new ConflictException(
+          'An account with this login or email already exists',
+        );
+      }
+      throw error;
+    }
   }
 
   findUserByEmail(email: string) {

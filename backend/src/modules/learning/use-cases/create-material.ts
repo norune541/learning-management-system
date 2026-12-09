@@ -5,12 +5,16 @@ import {
 } from '@nestjs/common';
 import type { CreateMaterialDto } from '@ktech/shared';
 import type { AuthenticatedUser } from '../../../common/types/authenticated-user.js';
+import { FilesDao } from '../../files/files.dao.js';
 import type { MaterialDto } from '../dto/learning.dto.js';
 import { LearningDao } from '../learning.dao.js';
 
 @Injectable()
 export class CreateMaterialUseCase {
-  constructor(private readonly learningDao: LearningDao) {}
+  constructor(
+    private readonly learningDao: LearningDao,
+    private readonly filesDao: FilesDao,
+  ) {}
 
   async execute(
     user: AuthenticatedUser,
@@ -29,9 +33,14 @@ export class CreateMaterialUseCase {
       throw new ForbiddenException('You are not assigned to this course');
     }
 
+    if (input.fileId) {
+      await this.filesDao.assertFileAttachableByUser(input.fileId, user.userId);
+    }
+
     return this.learningDao.createMaterial({
       lessonId,
       ownerId: user.userId,
+      fileId: input.fileId ?? null,
       title: input.title,
       content: input.content,
       publishedAt: input.publish ? new Date() : null,

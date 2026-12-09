@@ -70,6 +70,8 @@ export class GetLessonDetailsUseCase {
         id: material.id,
         lessonId: material.lessonId,
         ownerId: material.ownerId,
+        fileId: material.fileId,
+        file: material.file,
         title: material.title,
         content: material.content,
         publishedAt: material.publishedAt,

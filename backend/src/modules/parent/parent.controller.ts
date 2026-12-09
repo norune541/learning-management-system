@@ -10,7 +10,6 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { z } from 'zod';
 
 import {
   parentProgressQuerySchema,
@@ -20,6 +19,7 @@ import {
 import { CurrentUser } from '../../common/auth/current-user.decorator.js';
 import { Roles } from '../../common/auth/roles.decorator.js';
 import { RolesGuard } from '../../common/auth/roles.guard.js';
+import { uuidParamSchema } from '../../common/schemas/uuid-param.schema.js';
 import type { AuthenticatedUser } from '../../common/types/authenticated-user.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import {
@@ -28,8 +28,6 @@ import {
 } from './dto/parent.dto.js';
 import { GetChildProgressUseCase } from './use-cases/get-child-progress.js';
 import { ListChildrenUseCase } from './use-cases/list-children.js';
-
-const uuidParamSchema = z.string().uuid();
 
 @ApiTags('parent')
 @ApiBearerAuth()

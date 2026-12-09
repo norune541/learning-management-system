@@ -3,6 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { LoginDto } from '@ktech/shared';
+import { UserRole } from '../../../generated/prisma/enums.js';
 import { UserDao } from '../../user/user.dao.js';
 import { LoginUseCase } from '../use-cases/login.js';
 
@@ -19,19 +20,22 @@ vi.mock('bcrypt', () => ({
 describe('LoginUseCase', () => {
   const user = {
     id: 'user-id',
-    email: 'user@example.com',
+    login: 'alisa.student',
+    email: 'alisa@kidsintech.local',
     passwordHash: 'hashed-password',
-    firstName: 'John',
-    lastName: 'Doe',
+    role: UserRole.STUDENT,
+    active: true,
+    firstName: 'Алиса',
+    lastName: 'Иванова',
     createdAt: new Date(),
     updatedAt: new Date(),
   };
 
-  const findUserByEmail = vi.fn();
+  const findUserByLoginOrEmail = vi.fn();
   const signAsync = vi.fn();
 
   const useCase = new LoginUseCase(
-    { findUserByEmail } as unknown as UserDao,
+    { findUserByLoginOrEmail } as unknown as UserDao,
     { signAsync } as unknown as JwtService,
   );
 
@@ -39,32 +43,36 @@ describe('LoginUseCase', () => {
     vi.clearAllMocks();
   });
 
-  it('should return access token and user', async () => {
+  it('returns access token and user when credentials are valid', async () => {
     const input: LoginDto = {
-      email: 'USER@example.com',
+      login: 'Alisa.Student',
       password: 'password123',
     };
 
-    findUserByEmail.mockResolvedValue(user);
+    findUserByLoginOrEmail.mockResolvedValue(user);
     bcryptMock.compare.mockResolvedValue(true);
     signAsync.mockResolvedValue('access-token');
 
     const result = await useCase.execute(input);
 
-    expect(findUserByEmail).toHaveBeenCalledWith('user@example.com');
+    expect(findUserByLoginOrEmail).toHaveBeenCalledWith('alisa.student');
     expect(bcryptMock.compare).toHaveBeenCalledWith(
       input.password,
       user.passwordHash,
     );
     expect(signAsync).toHaveBeenCalledWith({
       sub: user.id,
-      email: user.email,
+      login: user.login,
+      role: user.role,
     });
     expect(result).toEqual({
       accessToken: 'access-token',
       user: {
         id: user.id,
+        login: user.login,
         email: user.email,
+        role: user.role,
+        active: user.active,
         firstName: user.firstName,
         lastName: user.lastName,
         createdAt: user.createdAt,
@@ -73,12 +81,12 @@ describe('LoginUseCase', () => {
     });
   });
 
-  it('should throw UnauthorizedException when user does not exist', async () => {
-    findUserByEmail.mockResolvedValue(null);
+  it('throws UnauthorizedException when user does not exist', async () => {
+    findUserByLoginOrEmail.mockResolvedValue(null);
 
     await expect(
       useCase.execute({
-        email: 'user@example.com',
+        login: 'missing.user',
         password: 'password123',
       }),
     ).rejects.toThrow(UnauthorizedException);
@@ -87,13 +95,27 @@ describe('LoginUseCase', () => {
     expect(signAsync).not.toHaveBeenCalled();
   });
 
-  it('should throw UnauthorizedException when password is invalid', async () => {
-    findUserByEmail.mockResolvedValue(user);
+  it('throws UnauthorizedException when user is inactive', async () => {
+    findUserByLoginOrEmail.mockResolvedValue({ ...user, active: false });
+
+    await expect(
+      useCase.execute({
+        login: 'alisa.student',
+        password: 'password123',
+      }),
+    ).rejects.toThrow(UnauthorizedException);
+
+    expect(bcryptMock.compare).not.toHaveBeenCalled();
+    expect(signAsync).not.toHaveBeenCalled();
+  });
+
+  it('throws UnauthorizedException when password is invalid', async () => {
+    findUserByLoginOrEmail.mockResolvedValue(user);
     bcryptMock.compare.mockResolvedValue(false);
 
     await expect(
       useCase.execute({
-        email: 'user@example.com',
+        login: 'alisa.student',
         password: 'wrong-password',
       }),
     ).rejects.toThrow(UnauthorizedException);

@@ -32,6 +32,8 @@ export class ListTeacherReviewQueueUseCase {
       version: item.version,
       status: item.status,
       answerText: item.answerText,
+      fileId: item.fileId,
+      file: item.file,
       submittedAt: item.submittedAt,
       review: item.review
         ? {

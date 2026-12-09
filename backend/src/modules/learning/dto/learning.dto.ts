@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import type { CourseSlugDto } from '@ktech/shared';
+import { FileAttachmentDto } from '../../files/dto/file.dto.js';
 
 const COURSE_SLUGS: CourseSlugDto[] = [
   'ECOLOGY',
@@ -28,6 +29,31 @@ export class CreateLessonRequestDto {
   publish?: boolean;
 }
 
+export class UpdateLessonRequestDto {
+  @ApiPropertyOptional({ example: 'Урок 2. Датчик освещённости', maxLength: 160 })
+  title?: string;
+
+  @ApiPropertyOptional({
+    example: 'Учимся читать показания фоторезистора и включать ночник.',
+    maxLength: 2000,
+  })
+  summary?: string;
+
+  @ApiPropertyOptional({ example: 2, minimum: 1, maximum: 1000 })
+  orderIndex?: number;
+
+  @ApiPropertyOptional({ example: true })
+  publish?: boolean;
+}
+
+export class CourseGroupDto {
+  @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440000', format: 'uuid' })
+  id!: string;
+
+  @ApiProperty({ example: 'Лаборатория 1 (7–9 лет)' })
+  name!: string;
+}
+
 export class CreateMaterialRequestDto {
   @ApiProperty({ example: 'Схема подключения фоторезистора', maxLength: 160 })
   title!: string;
@@ -37,6 +63,12 @@ export class CreateMaterialRequestDto {
     maxLength: 20000,
   })
   content!: string;
+
+  @ApiPropertyOptional({
+    example: '550e8400-e29b-41d4-a716-446655440000',
+    format: 'uuid',
+  })
+  fileId?: string;
 
   @ApiPropertyOptional({ example: true, default: false })
   publish?: boolean;
@@ -51,6 +83,14 @@ export class UpdateMaterialRequestDto {
     maxLength: 20000,
   })
   content?: string;
+
+  @ApiPropertyOptional({
+    type: String,
+    example: '550e8400-e29b-41d4-a716-446655440000',
+    format: 'uuid',
+    nullable: true,
+  })
+  fileId?: string | null;
 
   @ApiPropertyOptional({ example: true })
   publish?: boolean;
@@ -117,6 +157,17 @@ export class MaterialDto {
 
   @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440000', format: 'uuid' })
   ownerId!: string;
+
+  @ApiProperty({
+    type: String,
+    example: '550e8400-e29b-41d4-a716-446655440000',
+    format: 'uuid',
+    nullable: true,
+  })
+  fileId!: string | null;
+
+  @ApiProperty({ type: FileAttachmentDto, nullable: true })
+  file!: FileAttachmentDto | null;
 
   @ApiProperty({ example: 'Памятка по подключению резистора' })
   title!: string;

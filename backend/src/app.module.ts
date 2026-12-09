@@ -6,6 +6,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { envSchema } from './config/env.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { ClaudeModule } from './modules/claude/claude.module.js';
+import { FilesModule } from './modules/files/files.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { HomeworkModule } from './modules/homework/homework.module.js';
 import { LearningModule } from './modules/learning/learning.module.js';
@@ -24,6 +25,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     AuthModule,
     HealthModule,
     ClaudeModule,
+    FilesModule,
     LearningModule,
     HomeworkModule,
     ParentModule,

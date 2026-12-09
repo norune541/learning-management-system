@@ -13,7 +13,7 @@ vi.mock('@anthropic-ai/sdk', () => ({
   },
 }));
 
-import { env } from '../../config/env.js';
+import { env } from '../../../config/env.js';
 import { ClaudeClientProvider } from '../claudeClientProvider.js';
 import { ClaudeMessageAdapter } from '../claudeMessageAdapter.js';
 

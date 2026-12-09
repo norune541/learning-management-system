@@ -32,6 +32,7 @@ async function bootstrap() {
     .addTag('auth', 'Authentication and current user profile')
     .addTag('learning', 'Courses, lessons, and learning materials')
     .addTag('homework', 'Assignments, versioned submissions, and teacher reviews')
+    .addTag('files', 'Private attachment uploads and authorized downloads')
     .addTag('parent', 'Read-only child progress and analytics for parents')
     .addTag('health', 'Service health checks')
     .addBearerAuth()

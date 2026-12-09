@@ -14,6 +14,12 @@ export const envSchema = z.object({
   JWT_EXPIRES_IN_SECONDS: z.coerce.number().int().positive().default(86_400),
   ANTHROPIC_API_KEY: z.string().trim().optional(),
   CLAUDE_MODEL: z.string().trim().min(1).default('claude-3-5-haiku-latest'),
+  FILE_STORAGE_DIR: z.string().trim().min(1).default('./storage/files'),
+  MAX_FILE_SIZE_BYTES: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(20 * 1024 * 1024),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;

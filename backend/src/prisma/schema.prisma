@@ -52,6 +52,7 @@ model User {
   createdAssignments Assignment[]
   submissions        Submission[]
   reviews            Review[]
+  uploadedFiles      StoredFile[]
 
   @@index([createdAt])
   @@index([role, active])
@@ -140,18 +141,37 @@ model Lesson {
   @@index([courseId, orderIndex])
 }
 
+model StoredFile {
+  id           String   @id @default(uuid()) @db.Uuid
+  uploaderId   String   @db.Uuid
+  storageKey   String   @unique
+  originalName String
+  mimeType     String
+  sizeBytes    Int
+  sha256       String
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  uploader   User        @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+  material   Material?
+  submission Submission?
+
+  @@index([uploaderId, createdAt])
+}
+
 model Material {
   id          String    @id @default(uuid()) @db.Uuid
   lessonId    String    @db.Uuid
   ownerId     String    @db.Uuid
+  fileId      String?   @unique @db.Uuid
   title       String
   content     String
   publishedAt DateTime? @db.Timestamptz(3)
   createdAt   DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
 
-  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
-  owner  User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  lesson Lesson      @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  owner  User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  file   StoredFile? @relation(fields: [fileId], references: [id], onDelete: SetNull)
 
   @@index([lessonId, publishedAt])
 }
@@ -181,15 +201,17 @@ model Submission {
   id           String           @id @default(uuid()) @db.Uuid
   assignmentId String           @db.Uuid
   studentId    String           @db.Uuid
+  fileId       String?          @unique @db.Uuid
   version      Int
   status       SubmissionStatus @default(SUBMITTED)
-  answerText   String
+  answerText   String           @default("")
   submittedAt  DateTime         @default(now()) @db.Timestamptz(3)
   createdAt    DateTime         @default(now()) @db.Timestamptz(3)
   updatedAt    DateTime         @updatedAt @db.Timestamptz(3)
 
-  assignment Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
-  student    User       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  assignment Assignment  @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  student    User        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  file       StoredFile? @relation(fields: [fileId], references: [id], onDelete: SetNull)
   review     Review?
 
   @@unique([assignmentId, studentId, version])

@@ -1,7 +1,7 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import type { AuthenticatedUser } from '../../common/types/authenticated-user.js';
-import type { CourseSummaryDto } from './dto/learning.dto.js';
-import { LearningDao } from './learning.dao.js';
+import type { AuthenticatedUser } from '../../../common/types/authenticated-user.js';
+import type { CourseSummaryDto } from '../dto/learning.dto.js';
+import { LearningDao } from '../learning.dao.js';
 
 @Injectable()
 export class ListCoursesUseCase {

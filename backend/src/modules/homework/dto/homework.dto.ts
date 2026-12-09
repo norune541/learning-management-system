@@ -4,6 +4,7 @@ import type {
   ReviewDecisionDto,
   SubmissionStatusDto,
 } from '@ktech/shared';
+import { FileAttachmentDto } from '../../files/dto/file.dto.js';
 
 const SUBMISSION_STATUSES: SubmissionStatusDto[] = [
   'SUBMITTED',
@@ -49,12 +50,44 @@ export class CreateAssignmentRequestDto {
   publish?: boolean;
 }
 
+export class UpdateAssignmentRequestDto {
+  @ApiPropertyOptional({
+    example: 'Опиши алгоритм работы светофора',
+    maxLength: 160,
+  })
+  title?: string;
+
+  @ApiPropertyOptional({
+    example: 'Укажи, какие пины подключаются и сколько горит каждый цвет.',
+    maxLength: 10000,
+  })
+  description?: string;
+
+  @ApiPropertyOptional({
+    type: String,
+    example: '2026-12-15T18:00:00.000Z',
+    format: 'date-time',
+    nullable: true,
+  })
+  dueAt?: string | null;
+
+  @ApiPropertyOptional({ example: true })
+  publish?: boolean;
+}
+
 export class CreateSubmissionRequestDto {
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: 'Зелёный горит 5 секунд, жёлтый 2 секунды, красный 5 секунд.',
     maxLength: 20000,
+    default: '',
   })
-  answerText!: string;
+  answerText?: string;
+
+  @ApiPropertyOptional({
+    example: '550e8400-e29b-41d4-a716-446655440000',
+    format: 'uuid',
+  })
+  fileId?: string;
 }
 
 export class CreateReviewRequestDto {
@@ -112,6 +145,17 @@ export class SubmissionDto {
 
   @ApiProperty({ example: 'Мой ответ на задание...' })
   answerText!: string;
+
+  @ApiProperty({
+    type: String,
+    example: '550e8400-e29b-41d4-a716-446655440000',
+    format: 'uuid',
+    nullable: true,
+  })
+  fileId!: string | null;
+
+  @ApiProperty({ type: FileAttachmentDto, nullable: true })
+  file!: FileAttachmentDto | null;
 
   @ApiProperty({ example: '2026-12-01T15:30:00.000Z', format: 'date-time' })
   submittedAt!: Date;
@@ -276,6 +320,17 @@ export class TeacherReviewQueueItemDto {
 
   @ApiProperty({ example: 'Мой ответ на задание...' })
   answerText!: string;
+
+  @ApiProperty({
+    type: String,
+    example: '550e8400-e29b-41d4-a716-446655440000',
+    format: 'uuid',
+    nullable: true,
+  })
+  fileId!: string | null;
+
+  @ApiProperty({ type: FileAttachmentDto, nullable: true })
+  file!: FileAttachmentDto | null;
 
   @ApiProperty({ example: '2026-12-01T15:30:00.000Z', format: 'date-time' })
   submittedAt!: Date;
