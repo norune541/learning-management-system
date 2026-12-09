@@ -81,4 +81,35 @@ describe('Claude integration', () => {
     });
     expect(result).toBe('First line\nSecond line');
   });
+
+  it('sends a conversation with system prompt and message history', async () => {
+    env.ANTHROPIC_API_KEY = 'sk-ant-test-key';
+    env.CLAUDE_MODEL = 'claude-3-5-haiku-latest';
+    messagesCreateMock.mockResolvedValue({
+      content: [{ type: 'text', text: '  Попробуй проверить пин!  ' }],
+    });
+
+    const adapter = new ClaudeMessageAdapter(new ClaudeClientProvider());
+    const result = await adapter.sendConversation({
+      systemPrompt: 'Ты — Иксик',
+      messages: [
+        { role: 'user', content: 'Почему не горит диод?' },
+        { role: 'assistant', content: 'Проверь полярность.' },
+        { role: 'user', content: 'Проверил, всё равно не горит' },
+      ],
+      maxTokens: 512,
+    });
+
+    expect(messagesCreateMock).toHaveBeenCalledWith({
+      model: 'claude-3-5-haiku-latest',
+      max_tokens: 512,
+      system: 'Ты — Иксик',
+      messages: [
+        { role: 'user', content: 'Почему не горит диод?' },
+        { role: 'assistant', content: 'Проверь полярность.' },
+        { role: 'user', content: 'Проверил, всё равно не горит' },
+      ],
+    });
+    expect(result).toBe('Попробуй проверить пин!');
+  });
 });

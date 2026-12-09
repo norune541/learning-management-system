@@ -59,6 +59,7 @@ export class ParentController {
   @ApiQuery({ name: 'courseId', required: false, format: 'uuid' })
   @ApiQuery({ name: 'from', required: false, format: 'date-time' })
   @ApiQuery({ name: 'to', required: false, format: 'date-time' })
+  @ApiQuery({ name: 'granularity', required: false, enum: ['week', 'month'] })
   @ApiOkResponse({ type: ParentChildProgressResponseDto })
   @ApiBadRequestResponse({ description: 'Invalid studentId or query filters' })
   getChildProgress(

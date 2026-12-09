@@ -200,6 +200,27 @@ describe('Homework use cases', () => {
           id: 'lesson-1',
           title: 'Lesson 1',
           courseId: 'course-1',
+          publishedAt: new Date(),
+          course: { id: 'course-1', slug: CourseSlug.ARDUINO, title: 'Arduino' },
+        },
+        group: { id: 'group-1', name: 'Lab 1' },
+      });
+
+      await expect(useCase.execute(student, 'assign-1')).rejects.toThrow(
+        NotFoundException,
+      );
+    });
+
+    it('hides assignment of unpublished lesson from student', async () => {
+      daoMock.findAssignmentById.mockResolvedValue({
+        id: 'assign-1',
+        groupId: 'group-1',
+        publishedAt: new Date(),
+        lesson: {
+          id: 'lesson-1',
+          title: 'Lesson 1',
+          courseId: 'course-1',
+          publishedAt: null,
           course: { id: 'course-1', slug: CourseSlug.ARDUINO, title: 'Arduino' },
         },
         group: { id: 'group-1', name: 'Lab 1' },
@@ -214,11 +235,25 @@ describe('Homework use cases', () => {
   describe('SubmitHomeworkUseCase', () => {
     const useCase = new SubmitHomeworkUseCase(dao, filesDao);
 
+    it('rejects submission when parent lesson is unpublished', async () => {
+      daoMock.findAssignmentById.mockResolvedValue({
+        id: 'assign-1',
+        groupId: 'group-1',
+        publishedAt: new Date(),
+        lesson: { publishedAt: null },
+      });
+
+      await expect(
+        useCase.execute(student, 'assign-1', { answerText: 'My answer' }),
+      ).rejects.toThrow(NotFoundException);
+    });
+
     it('forbids submitting for a group student does not belong to', async () => {
       daoMock.findAssignmentById.mockResolvedValue({
         id: 'assign-1',
         groupId: 'group-2',
         publishedAt: new Date(),
+        lesson: { publishedAt: new Date() },
       });
       daoMock.findStudentGroupIds.mockResolvedValue(['group-1']);
 
@@ -232,6 +267,7 @@ describe('Homework use cases', () => {
         id: 'assign-1',
         groupId: 'group-1',
         publishedAt: new Date(),
+        lesson: { publishedAt: new Date() },
       });
       daoMock.findStudentGroupIds.mockResolvedValue(['group-1']);
       filesDaoMock.assertFileAttachableByUser.mockResolvedValue(undefined);
@@ -282,6 +318,7 @@ describe('Homework use cases', () => {
         id: 'assign-1',
         groupId: 'group-1',
         publishedAt: new Date(),
+        lesson: { publishedAt: new Date() },
       });
       daoMock.findStudentGroupIds.mockResolvedValue(['group-1']);
       daoMock.createNextSubmissionVersion.mockRejectedValue(

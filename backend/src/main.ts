@@ -34,6 +34,8 @@ async function bootstrap() {
     .addTag('homework', 'Assignments, versioned submissions, and teacher reviews')
     .addTag('files', 'Private attachment uploads and authorized downloads')
     .addTag('parent', 'Read-only child progress and analytics for parents')
+    .addTag('assistant', 'AI learning assistants Diana and Iksik for students')
+    .addTag('quizzes', 'AI-generated homework quizzes, attempts, and recommendations')
     .addTag('health', 'Service health checks')
     .addBearerAuth()
     .build();

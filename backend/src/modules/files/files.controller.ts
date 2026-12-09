@@ -97,7 +97,7 @@ export class FilesController {
   }
 
   @Get(':fileId/download')
-  @Roles('STUDENT', 'TEACHER', 'PARENT')
+  @Roles('STUDENT', 'TEACHER')
   @Header('X-Content-Type-Options', 'nosniff')
   @Header('Cache-Control', 'private, no-store')
   @ApiOperation({

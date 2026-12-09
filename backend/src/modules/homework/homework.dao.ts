@@ -86,6 +86,7 @@ export class HomeworkDao {
             id: true,
             title: true,
             courseId: true,
+            publishedAt: true,
             course: { select: { id: true, slug: true, title: true } },
           },
         },
@@ -128,6 +129,7 @@ export class HomeworkDao {
       where: {
         groupId: { in: groupIds },
         publishedAt: { not: null },
+        lesson: { publishedAt: { not: null } },
       },
       orderBy: { createdAt: 'desc' },
       include: {

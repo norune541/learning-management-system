@@ -24,7 +24,7 @@ export class GetAssignmentDetailsUseCase {
     let studentScopeId: string | undefined;
 
     if (user.role === 'STUDENT') {
-      if (!assignment.publishedAt) {
+      if (!assignment.publishedAt || !assignment.lesson.publishedAt) {
         throw new NotFoundException('Assignment not found');
       }
       const groupIds = await this.homeworkDao.findStudentGroupIds(user.userId);

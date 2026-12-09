@@ -95,10 +95,11 @@ describe('Parent use cases', () => {
       });
       expect(result.byCourse).toEqual([]);
       expect(result.assignments).toEqual([]);
+      expect(result.dynamics).toEqual([]);
     });
 
     it('aggregates summary and per-course metrics accurately', async () => {
-      const now = new Date();
+      const now = new Date('2026-12-02T12:00:00.000Z');
       daoMock.findParentStudentLink.mockResolvedValue({
         student: {
           id: 'student-1',
@@ -112,6 +113,7 @@ describe('Parent use cases', () => {
         {
           id: 'assign-1',
           title: 'HW 1',
+          publishedAt: now,
           lesson: {
             id: 'lesson-1',
             title: 'Lesson 1',
@@ -133,6 +135,7 @@ describe('Parent use cases', () => {
         {
           id: 'assign-2',
           title: 'HW 2',
+          publishedAt: now,
           lesson: {
             id: 'lesson-2',
             title: 'Lesson 2',
@@ -154,6 +157,7 @@ describe('Parent use cases', () => {
         {
           id: 'assign-3',
           title: 'HW 3',
+          publishedAt: now,
           lesson: {
             id: 'lesson-3',
             title: 'Lesson 3',
@@ -188,6 +192,85 @@ describe('Parent use cases', () => {
         completionPercent: 50,
       });
       expect(result.assignments[2]?.status).toBe('NOT_SUBMITTED');
+      expect(result.dynamics).toHaveLength(1);
+      expect(result.dynamics[0]).toMatchObject({
+        periodKey: '2026-W49',
+        approvedInPeriodCount: 1,
+        assignedCumulativeCount: 3,
+        approvedCumulativeCount: 1,
+        completionPercent: 33,
+      });
+    });
+
+    it('builds weekly and monthly dynamics across multiple periods', async () => {
+      daoMock.findParentStudentLink.mockResolvedValue({
+        student: {
+          id: 'student-1',
+          login: 'alisa.student',
+          firstName: 'Алиса',
+          lastName: 'Иванова',
+          enrollments: [{ group: { id: 'group-1', name: 'Lab 1' } }],
+        },
+      });
+      daoMock.findPublishedAssignmentsWithStudentSubmissions.mockResolvedValue([
+        {
+          id: 'assign-1',
+          title: 'HW 1',
+          publishedAt: new Date('2026-11-10T10:00:00.000Z'),
+          lesson: {
+            id: 'lesson-1',
+            title: 'Lesson 1',
+            course: {
+              id: 'course-1',
+              slug: CourseSlug.ARDUINO,
+              title: 'Arduino',
+            },
+          },
+          submissions: [
+            {
+              version: 1,
+              status: SubmissionStatus.APPROVED,
+              submittedAt: new Date('2026-11-11T10:00:00.000Z'),
+              review: { reviewedAt: new Date('2026-12-03T10:00:00.000Z') },
+            },
+          ],
+        },
+        {
+          id: 'assign-2',
+          title: 'HW 2',
+          publishedAt: new Date('2026-11-24T10:00:00.000Z'),
+          lesson: {
+            id: 'lesson-2',
+            title: 'Lesson 2',
+            course: {
+              id: 'course-1',
+              slug: CourseSlug.ARDUINO,
+              title: 'Arduino',
+            },
+          },
+          submissions: [],
+        },
+      ]);
+
+      const monthly = await useCase.execute(parent, 'student-1', {
+        granularity: 'month',
+      });
+
+      expect(monthly.dynamics).toHaveLength(2);
+      expect(monthly.dynamics[0]).toMatchObject({
+        periodKey: '2026-11',
+        approvedInPeriodCount: 0,
+        assignedCumulativeCount: 2,
+        approvedCumulativeCount: 0,
+        completionPercent: 0,
+      });
+      expect(monthly.dynamics[1]).toMatchObject({
+        periodKey: '2026-12',
+        approvedInPeriodCount: 1,
+        assignedCumulativeCount: 2,
+        approvedCumulativeCount: 1,
+        completionPercent: 50,
+      });
     });
   });
 });

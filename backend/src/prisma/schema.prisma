@@ -32,6 +32,27 @@ enum ReviewDecision {
   REVISION_REQUIRED
 }
 
+enum AssistantType {
+  DIANA
+  IKSIK
+}
+
+enum ChatStatus {
+  ACTIVE
+  CLOSED
+}
+
+enum ChatMessageSender {
+  STUDENT
+  ASSISTANT
+}
+
+enum QuizStatus {
+  GENERATING
+  READY
+  FAILED
+}
+
 model User {
   id           String   @id @default(uuid()) @db.Uuid
   login        String   @unique
@@ -53,6 +74,8 @@ model User {
   submissions        Submission[]
   reviews            Review[]
   uploadedFiles      StoredFile[]
+  chats              Chat[]
+  quizAttempts       QuizAttempt[]
 
   @@index([createdAt])
   @@index([role, active])
@@ -107,6 +130,7 @@ model Course {
 
   teacherAssignments TeacherAssignment[]
   lessons            Lesson[]
+  chats              Chat[]
 }
 
 model TeacherAssignment {
@@ -137,6 +161,7 @@ model Lesson {
   course      Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
   materials   Material[]
   assignments Assignment[]
+  chats       Chat[]
 
   @@index([courseId, orderIndex])
 }
@@ -213,6 +238,7 @@ model Submission {
   student    User        @relation(fields: [studentId], references: [id], onDelete: Cascade)
   file       StoredFile? @relation(fields: [fileId], references: [id], onDelete: SetNull)
   review     Review?
+  quiz       Quiz?
 
   @@unique([assignmentId, studentId, version])
   @@index([studentId, status])
@@ -232,4 +258,88 @@ model Review {
   teacher    User       @relation(fields: [teacherId], references: [id], onDelete: Cascade)
 
   @@index([teacherId, reviewedAt])
+}
+
+model Chat {
+  id        String        @id @default(uuid()) @db.Uuid
+  studentId String        @db.Uuid
+  assistant AssistantType
+  status    ChatStatus    @default(ACTIVE)
+  courseId  String?       @db.Uuid
+  lessonId  String?       @db.Uuid
+  title     String        @default("")
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime      @updatedAt @db.Timestamptz(3)
+  closedAt  DateTime?     @db.Timestamptz(3)
+
+  student  User          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  course   Course?       @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  lesson   Lesson?       @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  messages ChatMessage[]
+
+  @@index([studentId, updatedAt])
+  @@index([studentId, status])
+}
+
+model ChatMessage {
+  id        String            @id @default(uuid()) @db.Uuid
+  chatId    String            @db.Uuid
+  sender    ChatMessageSender
+  text      String
+  createdAt DateTime          @default(now()) @db.Timestamptz(3)
+
+  chat Chat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+
+  @@index([chatId, createdAt])
+}
+
+model Quiz {
+  id             String     @id @default(uuid()) @db.Uuid
+  submissionId   String     @unique @db.Uuid
+  status         QuizStatus @default(GENERATING)
+  title          String     @default("")
+  recommendation String     @default("")
+  errorMessage   String?
+  generatedAt    DateTime?  @db.Timestamptz(3)
+  createdAt      DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime   @updatedAt @db.Timestamptz(3)
+
+  submission Submission     @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  questions  QuizQuestion[]
+  attempts   QuizAttempt[]
+
+  @@index([status, createdAt])
+}
+
+model QuizQuestion {
+  id           String   @id @default(uuid()) @db.Uuid
+  quizId       String   @db.Uuid
+  orderIndex   Int
+  prompt       String
+  options      Json
+  correctIndex Int
+  explanation  String
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@unique([quizId, orderIndex])
+}
+
+model QuizAttempt {
+  id             String   @id @default(uuid()) @db.Uuid
+  quizId         String   @db.Uuid
+  studentId      String   @db.Uuid
+  answers        Json
+  correctCount   Int
+  totalQuestions Int
+  scorePercent   Int
+  recommendation String
+  completedAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  quiz    Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  student User @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([quizId, studentId, completedAt])
+  @@index([studentId, completedAt])
 }

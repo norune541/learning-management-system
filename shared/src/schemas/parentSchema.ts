@@ -1,10 +1,13 @@
 import { z } from 'zod';
 
+export const parentProgressGranularitySchema = z.enum(['week', 'month']);
+
 export const parentProgressQuerySchema = z
   .object({
     courseId: z.string().uuid().optional(),
     from: z.iso.datetime().optional(),
     to: z.iso.datetime().optional(),
+    granularity: parentProgressGranularitySchema.optional(),
   })
   .refine(
     (query) =>
@@ -15,4 +18,7 @@ export const parentProgressQuerySchema = z
     },
   );
 
+export type ParentProgressGranularityDto = z.infer<
+  typeof parentProgressGranularitySchema
+>;
 export type ParentProgressQueryDto = z.infer<typeof parentProgressQuerySchema>;

@@ -76,9 +76,10 @@ export class ParentDao {
       where: {
         groupId: { in: groupIds },
         publishedAt: publishedAtFilter,
-        ...(filters.courseId
-          ? { lesson: { courseId: filters.courseId } }
-          : {}),
+        lesson: {
+          publishedAt: { not: null },
+          ...(filters.courseId ? { courseId: filters.courseId } : {}),
+        },
       },
       orderBy: { publishedAt: 'desc' },
       include: {
@@ -97,6 +98,27 @@ export class ParentDao {
           take: 1,
           include: {
             review: { select: { reviewedAt: true } },
+            quiz: {
+              select: {
+                id: true,
+                status: true,
+                title: true,
+                recommendation: true,
+                _count: { select: { questions: true } },
+                attempts: {
+                  where: { studentId },
+                  orderBy: { completedAt: 'desc' },
+                  take: 1,
+                  select: {
+                    correctCount: true,
+                    totalQuestions: true,
+                    scorePercent: true,
+                    recommendation: true,
+                    completedAt: true,
+                  },
+                },
+              },
+            },
           },
         },
       },

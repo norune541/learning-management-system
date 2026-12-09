@@ -346,6 +346,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/assistant/assistants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List available AI assistants (Diana and Iksik) with AI notices */
+        get: operations["AssistantController_listAssistants"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assistant/chats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List AI assistant chats for the authenticated student */
+        get: operations["AssistantController_listChats"];
+        put?: never;
+        /** Start a new chat with Diana or Iksik (with optional lesson/course context) */
+        post: operations["AssistantController_createChat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assistant/chats/{chatId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get chat details and full message history */
+        get: operations["AssistantController_getChatDetails"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assistant/chats/{chatId}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a student question and receive a safe pedagogical reply from the AI assistant */
+        post: operations["AssistantController_sendMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assistant/chats/{chatId}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close an active AI assistant chat session */
+        post: operations["AssistantController_closeChat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -973,11 +1059,182 @@ export interface components {
              */
             latestReviewedAt: string | null;
         };
+        ParentProgressDynamicsPointDto: {
+            /** @example 2026-W49 */
+            periodKey: string;
+            /**
+             * Format: date-time
+             * @example 2026-11-30T00:00:00.000Z
+             */
+            periodStart: string;
+            /**
+             * Format: date-time
+             * @example 2026-12-06T23:59:59.999Z
+             */
+            periodEnd: string;
+            /** @example 2 */
+            approvedInPeriodCount: number;
+            /** @example 4 */
+            assignedCumulativeCount: number;
+            /** @example 3 */
+            approvedCumulativeCount: number;
+            /**
+             * @description Cumulative completion percentage as of periodEnd; null when assignedCumulativeCount is 0
+             * @example 75
+             */
+            completionPercent: number | null;
+        };
         ParentChildProgressResponseDto: {
             child: components["schemas"]["ParentChildDto"];
             summary: components["schemas"]["ParentProgressSummaryDto"];
             byCourse: components["schemas"]["ParentCourseProgressDto"][];
             assignments: components["schemas"]["ParentAssignmentStatusDto"][];
+            dynamics: components["schemas"]["ParentProgressDynamicsPointDto"][];
+        };
+        AssistantInfoDto: {
+            /**
+             * @example DIANA
+             * @enum {string}
+             */
+            id: "DIANA" | "IKSIK";
+            /** @example Диана */
+            name: string;
+            /** @example Объяснение тем, проектное мышление и идеи */
+            specialty: string;
+            /** @example Помогает разобраться в экологии, предпринимательстве, журналистике и придумать шаги для своего проекта. */
+            description: string;
+            /** @example Это ИИ-помощник. Я помогаю подсказками, а точные ответы и проверку работы всегда делает учитель. */
+            aiNotice: string;
+        };
+        ChatSummaryDto: {
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            id: string;
+            /**
+             * @example IKSIK
+             * @enum {string}
+             */
+            assistant: "DIANA" | "IKSIK";
+            /**
+             * @example ACTIVE
+             * @enum {string}
+             */
+            status: "ACTIVE" | "CLOSED";
+            /** @example Вопрос по светодиодам */
+            title: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            courseId: string | null;
+            /** @example Arduino */
+            courseTitle: string | null;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            lessonId: string | null;
+            /** @example Урок 1. Светофор на светодиодах */
+            lessonTitle: string | null;
+            /**
+             * Format: date-time
+             * @example 2026-12-09T10:15:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @example 2026-12-09T10:16:00.000Z
+             */
+            updatedAt: string;
+            /**
+             * Format: date-time
+             * @example null
+             */
+            closedAt: string | null;
+        };
+        ChatMessageDto: {
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            chatId: string;
+            /**
+             * @example STUDENT
+             * @enum {string}
+             */
+            sender: "STUDENT" | "ASSISTANT";
+            /** @example Не понимаю, зачем нужен резистор перед светодиодом? */
+            text: string;
+            /**
+             * Format: date-time
+             * @example 2026-12-09T10:15:00.000Z
+             */
+            createdAt: string;
+        };
+        ChatDetailsDto: {
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            id: string;
+            /**
+             * @example IKSIK
+             * @enum {string}
+             */
+            assistant: "DIANA" | "IKSIK";
+            /**
+             * @example ACTIVE
+             * @enum {string}
+             */
+            status: "ACTIVE" | "CLOSED";
+            /** @example Вопрос по светодиодам */
+            title: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            courseId: string | null;
+            /** @example Arduino */
+            courseTitle: string | null;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            lessonId: string | null;
+            /** @example Урок 1. Светофор на светодиодах */
+            lessonTitle: string | null;
+            /**
+             * Format: date-time
+             * @example 2026-12-09T10:15:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @example 2026-12-09T10:16:00.000Z
+             */
+            updatedAt: string;
+            /**
+             * Format: date-time
+             * @example null
+             */
+            closedAt: string | null;
+            messages: components["schemas"]["ChatMessageDto"][];
+        };
+        SendChatMessageResponseDto: {
+            studentMessage: components["schemas"]["ChatMessageDto"];
+            assistantMessage: components["schemas"]["ChatMessageDto"];
+            /**
+             * @description True when the request was answered by a local safety guardrail
+             * @example false
+             */
+            safetyBlocked: boolean;
         };
     };
     responses: never;
@@ -1067,6 +1324,13 @@ export interface operations {
             };
             /** @description Invalid login or password */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Too many login attempts, please try again later */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2092,6 +2356,7 @@ export interface operations {
                 courseId?: string;
                 from?: string;
                 to?: string;
+                granularity?: "week" | "month";
             };
             header?: never;
             path: {
@@ -2125,6 +2390,315 @@ export interface operations {
             };
             /** @description Only linked parents can access child progress */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AssistantController_listAssistants: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantInfoDto"][];
+                };
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only students can access Diana and Iksik AI assistants */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AssistantController_listChats: {
+        parameters: {
+            query?: {
+                assistant?: "DIANA" | "IKSIK";
+                status?: "ACTIVE" | "CLOSED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatSummaryDto"][];
+                };
+            };
+            /** @description Invalid query filters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only students can access Diana and Iksik AI assistants */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AssistantController_createChat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    assistant: "DIANA" | "IKSIK";
+                    /** Format: uuid */
+                    courseId?: string;
+                    /** Format: uuid */
+                    lessonId?: string;
+                    title?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatSummaryDto"];
+                };
+            };
+            /** @description Invalid request body or context mismatch */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only students can access Diana and Iksik AI assistants */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Course or lesson not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AssistantController_getChatDetails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chatId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatDetailsDto"];
+                };
+            };
+            /** @description Invalid chatId UUID */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only students can access Diana and Iksik AI assistants */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Chat not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AssistantController_sendMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chatId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    text: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SendChatMessageResponseDto"];
+                };
+            };
+            /** @description Invalid chatId, empty message, or message contains personal data */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only students can access Diana and Iksik AI assistants */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Chat not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Chat is already closed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description AI assistant is temporarily unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AssistantController_closeChat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chatId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatSummaryDto"];
+                };
+            };
+            /** @description Invalid chatId UUID */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only students can access Diana and Iksik AI assistants */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Chat not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Chat is already closed */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

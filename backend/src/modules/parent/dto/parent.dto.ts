@@ -1,5 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
-import type { CourseSlugDto, SubmissionStatusDto } from '@ktech/shared';
+import type {
+  CourseSlugDto,
+  QuizStatusDto,
+  SubmissionStatusDto,
+} from '@ktech/shared';
 
 const COURSE_SLUGS: CourseSlugDto[] = [
   'ECOLOGY',
@@ -11,6 +15,9 @@ const COURSE_SLUGS: CourseSlugDto[] = [
 const ASSIGNMENT_PROGRESS_STATUSES: Array<
   'NOT_SUBMITTED' | SubmissionStatusDto
 > = ['NOT_SUBMITTED', 'SUBMITTED', 'APPROVED', 'REVISION_REQUIRED'];
+
+const QUIZ_STATUSES: QuizStatusDto[] = ['GENERATING', 'READY', 'FAILED'];
+const QUIZ_ATTEMPT_STATUSES = ['COMPLETED', 'NOT_COMPLETED'] as const;
 
 export class ParentChildDto {
   @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440000', format: 'uuid' })
@@ -111,6 +118,43 @@ export class ParentAssignmentStatusDto {
   latestReviewedAt!: Date | null;
 }
 
+export class ParentProgressDynamicsPointDto {
+  @ApiProperty({ example: '2026-W49' })
+  periodKey!: string;
+
+  @ApiProperty({
+    type: Date,
+    example: '2026-11-30T00:00:00.000Z',
+    format: 'date-time',
+  })
+  periodStart!: Date;
+
+  @ApiProperty({
+    type: Date,
+    example: '2026-12-06T23:59:59.999Z',
+    format: 'date-time',
+  })
+  periodEnd!: Date;
+
+  @ApiProperty({ example: 2 })
+  approvedInPeriodCount!: number;
+
+  @ApiProperty({ example: 4 })
+  assignedCumulativeCount!: number;
+
+  @ApiProperty({ example: 3 })
+  approvedCumulativeCount!: number;
+
+  @ApiProperty({
+    type: Number,
+    example: 75,
+    nullable: true,
+    description:
+      'Cumulative completion percentage as of periodEnd; null when assignedCumulativeCount is 0',
+  })
+  completionPercent!: number | null;
+}
+
 export class ParentChildProgressResponseDto {
   @ApiProperty({ type: ParentChildDto })
   child!: ParentChildDto;
@@ -123,4 +167,88 @@ export class ParentChildProgressResponseDto {
 
   @ApiProperty({ type: [ParentAssignmentStatusDto] })
   assignments!: ParentAssignmentStatusDto[];
+
+  @ApiProperty({ type: [ParentProgressDynamicsPointDto] })
+  dynamics!: ParentProgressDynamicsPointDto[];
+
+  @ApiProperty({ type: () => ParentQuizSummaryDto })
+  quizSummary!: ParentQuizSummaryDto;
+
+  @ApiProperty({ type: () => [ParentQuizItemDto] })
+  quizzes!: ParentQuizItemDto[];
+}
+
+export class ParentQuizSummaryDto {
+  @ApiProperty({ example: 3 })
+  totalQuizzes!: number;
+
+  @ApiProperty({ example: 2 })
+  completedQuizzes!: number;
+
+  @ApiProperty({ example: 1 })
+  notCompletedQuizzes!: number;
+
+  @ApiProperty({ example: 7 })
+  correctAnswersCount!: number;
+
+  @ApiProperty({ example: 8 })
+  totalQuestionsCount!: number;
+
+  @ApiProperty({
+    type: Number,
+    example: 88,
+    nullable: true,
+    description:
+      'Average correct answer percentage across completed quizzes; null when no quizzes are completed',
+  })
+  averageScorePercent!: number | null;
+}
+
+export class ParentQuizItemDto {
+  @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440000', format: 'uuid' })
+  quizId!: string;
+
+  @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440000', format: 'uuid' })
+  assignmentId!: string;
+
+  @ApiProperty({ example: 'Опиши порядок мигания светофора' })
+  assignmentTitle!: string;
+
+  @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440000', format: 'uuid' })
+  courseId!: string;
+
+  @ApiProperty({ example: 'Arduino' })
+  courseTitle!: string;
+
+  @ApiProperty({ example: 1 })
+  submissionVersion!: number;
+
+  @ApiProperty({ enum: QUIZ_STATUSES, example: 'READY' })
+  quizStatus!: QuizStatusDto;
+
+  @ApiProperty({ example: 'Мини-тест по светодиодам' })
+  quizTitle!: string;
+
+  @ApiProperty({ enum: QUIZ_ATTEMPT_STATUSES, example: 'COMPLETED' })
+  attemptStatus!: 'COMPLETED' | 'NOT_COMPLETED';
+
+  @ApiProperty({ type: Number, example: 3, nullable: true })
+  correctCount!: number | null;
+
+  @ApiProperty({ example: 4 })
+  totalQuestions!: number;
+
+  @ApiProperty({ type: Number, example: 75, nullable: true })
+  scorePercent!: number | null;
+
+  @ApiProperty({
+    type: Date,
+    example: '2026-12-09T11:30:00.000Z',
+    format: 'date-time',
+    nullable: true,
+  })
+  completedAt!: Date | null;
+
+  @ApiProperty({ example: 'Хорошая работа! Повтори работу резистора.' })
+  recommendation!: string;
 }

@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module.js';
 import { FilesModule } from '../files/files.module.js';
+import { QuizModule } from '../quiz/quiz.module.js';
 import { HomeworkController } from './homework.controller.js';
 import { HomeworkDao } from './homework.dao.js';
 import { CreateAssignmentUseCase } from './use-cases/create-assignment.js';
@@ -12,7 +13,7 @@ import { SubmitHomeworkUseCase } from './use-cases/submit-homework.js';
 import { UpdateAssignmentUseCase } from './use-cases/update-assignment.js';
 
 @Module({
-  imports: [AuthModule, FilesModule],
+  imports: [AuthModule, FilesModule, QuizModule],
   controllers: [HomeworkController],
   providers: [
     HomeworkDao,

@@ -16,8 +16,10 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiTags,
+  ApiTooManyRequestsResponse,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 
 import {
   loginSchema,
@@ -63,11 +65,15 @@ export class AuthController {
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({ summary: 'Sign in with login or email and password' })
   @ApiBody({ type: LoginRequestDto })
   @ApiOkResponse({ type: AuthResponseDto, description: 'Login successful' })
   @ApiBadRequestResponse({ description: 'Request body failed validation' })
   @ApiUnauthorizedResponse({ description: 'Invalid login or password' })
+  @ApiTooManyRequestsResponse({
+    description: 'Too many login attempts, please try again later',
+  })
   login(@Body({ schema: loginSchema }) body: LoginDto) {
     return this.loginUseCase.execute(body);
   }
