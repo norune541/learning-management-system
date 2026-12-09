@@ -15,6 +15,6 @@ import { UploadFileUseCase } from './use-cases/upload-file.js';
     UploadFileUseCase,
     DownloadFileUseCase,
   ],
-  exports: [FilesDao],
+  exports: [FilesDao, FileStorageService],
 })
 export class FilesModule {}

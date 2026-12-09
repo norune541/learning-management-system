@@ -15,7 +15,8 @@
     "test": "vitest run --coverage",
     "test:watch": "vitest",
     "seed:dev": "bun run src/prisma/seed.ts",
-    "seed:deploy": "bun run dist/prisma/seed.js"
+    "seed:deploy": "bun run dist/prisma/seed.js",
+    "operator": "bun run src/prisma/operator.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.3.0",

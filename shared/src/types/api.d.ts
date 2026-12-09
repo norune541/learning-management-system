@@ -312,6 +312,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/quizzes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List homework AI quizzes for the authenticated student */
+        get: operations["QuizController_listStudentQuizzes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quizzes/teacher": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List homework AI quizzes for courses and groups assigned to the teacher */
+        get: operations["QuizController_listTeacherQuizzes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quizzes/submission/{submissionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get AI quiz details associated with a homework submission version */
+        get: operations["QuizController_getQuizBySubmission"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quizzes/{quizId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get AI quiz questions and latest attempt result */
+        get: operations["QuizController_getQuizDetails"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quizzes/{quizId}/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit answers to a ready AI quiz and receive graded results */
+        post: operations["QuizController_submitAttempt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quizzes/{quizId}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry background generation for a failed AI quiz */
+        post: operations["QuizController_retryGeneration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/parent/children": {
         parameters: {
             query?: never;
@@ -951,6 +1053,264 @@ export interface components {
             publishedAt: string | null;
             submissions: components["schemas"]["SubmissionDto"][];
         };
+        QuizSummaryDto: {
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            submissionId: string;
+            /** @example 1 */
+            submissionVersion: number;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            assignmentId: string;
+            /** @example Собери светофор на Arduino */
+            assignmentTitle: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            courseId: string;
+            /**
+             * @example ARDUINO
+             * @enum {string}
+             */
+            courseSlug: "ECOLOGY" | "ENTREPRENEURSHIP" | "ARDUINO" | "JOURNALISM";
+            /** @example Arduino */
+            courseTitle: string;
+            /** @example Урок 1. Светофор на светодиодах */
+            lessonTitle: string;
+            /**
+             * @example READY
+             * @enum {string}
+             */
+            status: "GENERATING" | "READY" | "FAILED";
+            /** @example Мини-тест по светодиодам */
+            title: string;
+            /** @example 4 */
+            questionsCount: number;
+            /** @example null */
+            errorMessage: string | null;
+            /**
+             * Format: date-time
+             * @example 2026-12-09T11:25:00.000Z
+             */
+            generatedAt: string | null;
+            /** @example 75 */
+            latestScorePercent: number | null;
+            /**
+             * Format: date-time
+             * @example 2026-12-09T11:30:00.000Z
+             */
+            latestCompletedAt: string | null;
+        };
+        TeacherQuizSummaryDto: {
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            submissionId: string;
+            /** @example 1 */
+            submissionVersion: number;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            assignmentId: string;
+            /** @example Собери светофор на Arduino */
+            assignmentTitle: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            courseId: string;
+            /**
+             * @example ARDUINO
+             * @enum {string}
+             */
+            courseSlug: "ECOLOGY" | "ENTREPRENEURSHIP" | "ARDUINO" | "JOURNALISM";
+            /** @example Arduino */
+            courseTitle: string;
+            /** @example Урок 1. Светофор на светодиодах */
+            lessonTitle: string;
+            /**
+             * @example READY
+             * @enum {string}
+             */
+            status: "GENERATING" | "READY" | "FAILED";
+            /** @example Мини-тест по светодиодам */
+            title: string;
+            /** @example 4 */
+            questionsCount: number;
+            /** @example null */
+            errorMessage: string | null;
+            /**
+             * Format: date-time
+             * @example 2026-12-09T11:25:00.000Z
+             */
+            generatedAt: string | null;
+            /** @example 75 */
+            latestScorePercent: number | null;
+            /**
+             * Format: date-time
+             * @example 2026-12-09T11:30:00.000Z
+             */
+            latestCompletedAt: string | null;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            studentId: string;
+            /** @example alisa.student */
+            studentLogin: string;
+            /** @example Алиса */
+            studentFirstName: string | null;
+            /** @example Иванова */
+            studentLastName: string | null;
+            /** @example Лаборатория 1 (7–9 лет) */
+            groupName: string;
+        };
+        QuizQuestionForStudentDto: {
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            id: string;
+            /** @example 1 */
+            orderIndex: number;
+            /** @example Зачем нужен резистор перед светодиодом? */
+            prompt: string;
+            /**
+             * @example [
+             *       "Чтобы ограничить ток",
+             *       "Чтобы увеличить напряжение",
+             *       "Чтобы изменить цвет"
+             *     ]
+             */
+            options: string[];
+        };
+        QuizAttemptQuestionResultDto: {
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            questionId: string;
+            /** @example 1 */
+            orderIndex: number;
+            /** @example Зачем нужен резистор перед светодиодом? */
+            prompt: string;
+            /**
+             * @example [
+             *       "Чтобы ограничить ток",
+             *       "Чтобы увеличить напряжение",
+             *       "Чтобы изменить цвет"
+             *     ]
+             */
+            options: string[];
+            /** @example 0 */
+            selectedIndex: number;
+            /** @example 0 */
+            correctIndex: number;
+            /** @example true */
+            isCorrect: boolean;
+            /** @example Резистор ограничивает ток и защищает светодиод от перегорания. */
+            explanation: string;
+        };
+        QuizAttemptDto: {
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            id: string;
+            /** @example 3 */
+            correctCount: number;
+            /** @example 4 */
+            totalQuestions: number;
+            /** @example 75 */
+            scorePercent: number;
+            /** @example Отличная работа! Повтори, как работает делитель напряжения. */
+            recommendation: string;
+            /**
+             * Format: date-time
+             * @example 2026-12-09T11:30:00.000Z
+             */
+            completedAt: string;
+            results: components["schemas"]["QuizAttemptQuestionResultDto"][];
+        };
+        QuizDetailsDto: {
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            submissionId: string;
+            /** @example 1 */
+            submissionVersion: number;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            assignmentId: string;
+            /** @example Собери светофор на Arduino */
+            assignmentTitle: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            courseId: string;
+            /**
+             * @example ARDUINO
+             * @enum {string}
+             */
+            courseSlug: "ECOLOGY" | "ENTREPRENEURSHIP" | "ARDUINO" | "JOURNALISM";
+            /** @example Arduino */
+            courseTitle: string;
+            /** @example Урок 1. Светофор на светодиодах */
+            lessonTitle: string;
+            /**
+             * @example READY
+             * @enum {string}
+             */
+            status: "GENERATING" | "READY" | "FAILED";
+            /** @example Мини-тест по светодиодам */
+            title: string;
+            /** @example 4 */
+            questionsCount: number;
+            /** @example null */
+            errorMessage: string | null;
+            /**
+             * Format: date-time
+             * @example 2026-12-09T11:25:00.000Z
+             */
+            generatedAt: string | null;
+            /** @example 75 */
+            latestScorePercent: number | null;
+            /**
+             * Format: date-time
+             * @example 2026-12-09T11:30:00.000Z
+             */
+            latestCompletedAt: string | null;
+            /** @example Хорошо разобраны базовые подключения. Обрати внимание на номиналы резисторов. */
+            recommendation: string;
+            questions: components["schemas"]["QuizQuestionForStudentDto"][];
+            latestAttempt: components["schemas"]["QuizAttemptDto"] | null;
+        };
         ParentChildDto: {
             /**
              * Format: uuid
@@ -1084,12 +1444,79 @@ export interface components {
              */
             completionPercent: number | null;
         };
+        ParentQuizSummaryDto: {
+            /** @example 3 */
+            totalQuizzes: number;
+            /** @example 2 */
+            completedQuizzes: number;
+            /** @example 1 */
+            notCompletedQuizzes: number;
+            /** @example 7 */
+            correctAnswersCount: number;
+            /** @example 8 */
+            totalQuestionsCount: number;
+            /**
+             * @description Average correct answer percentage across completed quizzes; null when no quizzes are completed
+             * @example 88
+             */
+            averageScorePercent: number | null;
+        };
+        ParentQuizItemDto: {
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            quizId: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            assignmentId: string;
+            /** @example Опиши порядок мигания светофора */
+            assignmentTitle: string;
+            /**
+             * Format: uuid
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            courseId: string;
+            /** @example Arduino */
+            courseTitle: string;
+            /** @example 1 */
+            submissionVersion: number;
+            /**
+             * @example READY
+             * @enum {string}
+             */
+            quizStatus: "GENERATING" | "READY" | "FAILED";
+            /** @example Мини-тест по светодиодам */
+            quizTitle: string;
+            /**
+             * @example COMPLETED
+             * @enum {string}
+             */
+            attemptStatus: "COMPLETED" | "NOT_COMPLETED";
+            /** @example 3 */
+            correctCount: number | null;
+            /** @example 4 */
+            totalQuestions: number;
+            /** @example 75 */
+            scorePercent: number | null;
+            /**
+             * Format: date-time
+             * @example 2026-12-09T11:30:00.000Z
+             */
+            completedAt: string | null;
+            /** @example Хорошая работа! Повтори работу резистора. */
+            recommendation: string;
+        };
         ParentChildProgressResponseDto: {
             child: components["schemas"]["ParentChildDto"];
             summary: components["schemas"]["ParentProgressSummaryDto"];
             byCourse: components["schemas"]["ParentCourseProgressDto"][];
             assignments: components["schemas"]["ParentAssignmentStatusDto"][];
             dynamics: components["schemas"]["ParentProgressDynamicsPointDto"][];
+            quizSummary: components["schemas"]["ParentQuizSummaryDto"];
+            quizzes: components["schemas"]["ParentQuizItemDto"][];
         };
         AssistantInfoDto: {
             /**
@@ -2309,6 +2736,312 @@ export interface operations {
                 content?: never;
             };
             /** @description Submission is not awaiting review */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    QuizController_listStudentQuizzes: {
+        parameters: {
+            query?: {
+                courseId?: string;
+                status?: "GENERATING" | "READY" | "FAILED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizSummaryDto"][];
+                };
+            };
+            /** @description Invalid query filters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role or quiz access */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    QuizController_listTeacherQuizzes: {
+        parameters: {
+            query?: {
+                courseId?: string;
+                status?: "GENERATING" | "READY" | "FAILED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherQuizSummaryDto"][];
+                };
+            };
+            /** @description Invalid query filters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role or quiz access */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    QuizController_getQuizBySubmission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submissionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizDetailsDto"];
+                };
+            };
+            /** @description Invalid submissionId UUID */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role or quiz access */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Quiz not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    QuizController_getQuizDetails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quizId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizDetailsDto"];
+                };
+            };
+            /** @description Invalid quizId UUID */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role or quiz access */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Quiz not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    QuizController_submitAttempt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quizId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    answers: {
+                        /** Format: uuid */
+                        questionId: string;
+                        selectedIndex: number;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizAttemptDto"];
+                };
+            };
+            /** @description Invalid quizId or answers payload */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role or quiz access */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Quiz not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Quiz is not ready for attempts */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    QuizController_retryGeneration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quizId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizDetailsDto"];
+                };
+            };
+            /** @description Invalid quizId UUID */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role or quiz access */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Quiz not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Retry is only available for FAILED quizzes */
             409: {
                 headers: {
                     [name: string]: unknown;
