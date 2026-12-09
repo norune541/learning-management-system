@@ -4,7 +4,7 @@ import { protectedApi } from './protectedApi';
 
 type LoginInput = paths['/api/auth/login']['post']['requestBody']['content']['application/json'];
 type RegisterInput = paths['/api/auth/register']['post']['requestBody']['content']['application/json'];
-type LoginResponse = paths['/api/auth/login']['post']['responses'][201]['content']['application/json'];
+type LoginResponse = paths['/api/auth/login']['post']['responses'][200]['content']['application/json'];
 type RegisterResponse = paths['/api/auth/register']['post']['responses'][201]['content']['application/json'];
 type CurrentUser = paths['/api/auth/me']['get']['responses'][200]['content']['application/json'];
 

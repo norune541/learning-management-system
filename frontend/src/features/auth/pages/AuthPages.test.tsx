@@ -91,7 +91,7 @@ describe('auth pages', () => {
     fireEvent.submit(container.querySelector('form')!);
 
     await waitFor(() => {
-      expect(screen.getByLabelText('Электронная почта').getAttribute('aria-invalid')).toBe('true');
+      expect(screen.getByLabelText('Логин или электронная почта').getAttribute('aria-invalid')).toBe('true');
       expect(screen.getByLabelText('Пароль').getAttribute('aria-invalid')).toBe('true');
     });
     expect(loginMutate).not.toHaveBeenCalled();

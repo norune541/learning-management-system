@@ -27,7 +27,7 @@ export function LoginPage() {
     formState: { errors },
   } = useForm<LoginDto>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: '', password: '' },
+    defaultValues: { login: '', password: '' },
   });
 
   return (
@@ -47,25 +47,24 @@ export function LoginPage() {
               <AlertDescription>{login.error.message}</AlertDescription>
             </Alert>
           )}
-          <Field data-invalid={Boolean(errors.email)}>
-            <FieldLabel className="text-sm font-medium" htmlFor="email">
-              Электронная почта
+          <Field data-invalid={Boolean(errors.login)}>
+            <FieldLabel className="text-sm font-medium" htmlFor="login">
+              Логин или электронная почта
             </FieldLabel>
             <Input
-              {...register('email')}
+              {...register('login')}
               className="h-12 rounded-xl bg-card px-4 text-base min-[840px]:text-sm"
-              id="email"
-              type="email"
-              inputMode="email"
+              id="login"
+              type="text"
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              autoComplete="email"
-              placeholder="name@example.com"
-              aria-invalid={Boolean(errors.email)}
-              aria-describedby={errors.email ? 'login-email-error' : undefined}
+              autoComplete="username"
+              placeholder="login или name@example.com"
+              aria-invalid={Boolean(errors.login)}
+              aria-describedby={errors.login ? 'login-identifier-error' : undefined}
             />
-            <FieldError id="login-email-error">{errors.email?.message}</FieldError>
+            <FieldError id="login-identifier-error">{errors.login?.message}</FieldError>
           </Field>
           <Field data-invalid={Boolean(errors.password)}>
             <FieldLabel className="text-sm font-medium" htmlFor="password">
@@ -114,7 +113,7 @@ export function LoginPage() {
           </Button>
           {login.isSuccess && (
             <p className="text-center text-sm text-primary" role="status">
-              Вы вошли как {login.data.user.email}.
+              Вы вошли как {login.data.user.login}.
             </p>
           )}
         </FieldGroup>
