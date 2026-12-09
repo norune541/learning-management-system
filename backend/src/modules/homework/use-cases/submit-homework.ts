@@ -8,6 +8,7 @@ import {
 import type { CreateSubmissionDto } from '@ktech/shared';
 import type { AuthenticatedUser } from '../../../common/types/authenticated-user.js';
 import { FilesDao } from '../../files/files.dao.js';
+import { AuditService } from '../../audit/audit.service.js';
 import { QuizGenerationService } from '../../quiz/quiz-generation.service.js';
 import type { SubmissionDto } from '../dto/homework.dto.js';
 import { HomeworkDao } from '../homework.dao.js';
@@ -22,6 +23,8 @@ export class SubmitHomeworkUseCase {
     private readonly filesDao: FilesDao,
     @Optional()
     private readonly quizGenerationService?: QuizGenerationService,
+    @Optional()
+    private readonly audit?: AuditService,
   ) {}
 
   async execute(
@@ -55,6 +58,18 @@ export class SubmitHomeworkUseCase {
       input.answerText,
       input.fileId ?? null,
     );
+
+    void this.audit?.log({
+      actorId: user.userId,
+      action: 'HOMEWORK_SUBMITTED',
+      entityType: 'Submission',
+      entityId: created.id,
+      metadata: {
+        assignmentId,
+        version: created.version,
+        status: created.status,
+      },
+    });
 
     if (this.quizGenerationService) {
       try {

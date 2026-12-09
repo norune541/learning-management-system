@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable, Optional } from '@nestjs/common';
 import type {
   CourseSlugDto,
   ParentProgressGranularityDto,
@@ -6,6 +6,7 @@ import type {
   SubmissionStatusDto,
 } from '@ktech/shared';
 import type { AuthenticatedUser } from '../../../common/types/authenticated-user.js';
+import { AuditService } from '../../audit/audit.service.js';
 import type {
   ParentAssignmentStatusDto,
   ParentChildProgressResponseDto,
@@ -275,7 +276,10 @@ function summarizeQuizzes(items: ParentQuizItemDto[]): ParentQuizSummaryDto {
 
 @Injectable()
 export class GetChildProgressUseCase {
-  constructor(private readonly parentDao: ParentDao) {}
+  constructor(
+    private readonly parentDao: ParentDao,
+    @Optional() private readonly audit?: AuditService,
+  ) {}
 
   async execute(
     user: AuthenticatedUser,
@@ -287,6 +291,13 @@ export class GetChildProgressUseCase {
       studentId,
     );
     if (!link) {
+      void this.audit?.log({
+        actorId: user.userId,
+        action: 'PARENT_PROGRESS_ACCESS',
+        entityType: 'User',
+        entityId: studentId,
+        outcome: 'DENIED',
+      });
       throw new ForbiddenException(
         'You do not have access to this student profile',
       );

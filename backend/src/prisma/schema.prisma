@@ -76,6 +76,7 @@ model User {
   uploadedFiles      StoredFile[]
   chats              Chat[]
   quizAttempts       QuizAttempt[]
+  auditEvents        AuditEvent[]
 
   @@index([createdAt])
   @@index([role, active])
@@ -342,4 +343,21 @@ model QuizAttempt {
 
   @@index([quizId, studentId, completedAt])
   @@index([studentId, completedAt])
+}
+
+model AuditEvent {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @db.Uuid
+  action     String
+  entityType String
+  entityId   String?
+  outcome    String   @default("SUCCESS")
+  metadata   Json?
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([entityType, entityId, createdAt])
+  @@index([action, createdAt])
 }

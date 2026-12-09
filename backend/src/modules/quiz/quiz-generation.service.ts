@@ -1,6 +1,9 @@
 import { Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
+import * as mammoth from 'mammoth';
 import type { ReadStream } from 'node:fs';
 import * as path from 'node:path';
+import { extractText } from 'unpdf';
+import { env } from '../../config/env.js';
 import { ClaudeMessageAdapter } from '../claude/claudeMessageAdapter.js';
 import { FileStorageService } from '../files/file-storage.service.js';
 import { QuizDao } from './quiz.dao.js';
@@ -11,8 +14,10 @@ import {
   SAFE_QUIZ_FAILED_MESSAGE,
 } from './quiz-generator.helper.js';
 
-const MAX_EXTRACTED_FILE_BYTES = 32 * 1024;
+const MAX_TEXT_FILE_BYTES = 32 * 1024;
+const MAX_EXTRACTED_TEXT_CHARS = 12_000;
 const TEXT_EXTENSIONS = new Set(['.txt', '.ino']);
+const PARSABLE_EXTENSIONS = new Set(['.txt', '.ino', '.pdf', '.docx']);
 
 @Injectable()
 export class QuizGenerationService implements OnModuleDestroy {
@@ -156,7 +161,7 @@ export class QuizGenerationService implements OnModuleDestroy {
     }
 
     const ext = path.posix.extname(file.originalName).toLowerCase();
-    if (!TEXT_EXTENSIONS.has(ext)) {
+    if (!PARSABLE_EXTENSIONS.has(ext)) {
       return {
         extractedFileText: null,
         unreadableAttachmentNote: `Ученик прикрепил файл формата ${ext || file.mimeType}, текст которого не извлекается автоматически.`,
@@ -165,13 +170,20 @@ export class QuizGenerationService implements OnModuleDestroy {
 
     try {
       const stream = await this.storage.openReadStream(file.storageKey);
-      const text = (await this.readStreamHead(stream)).trim();
+      const maxBytes = TEXT_EXTENSIONS.has(ext)
+        ? MAX_TEXT_FILE_BYTES
+        : env.MAX_FILE_SIZE_BYTES;
+      const buffer = await this.readStreamBuffer(stream, maxBytes);
+      const text = (await this.extractTextByExtension(ext, buffer))
+        .trim()
+        .slice(0, MAX_EXTRACTED_TEXT_CHARS);
+
       return {
         extractedFileText: text.length > 0 ? text : null,
         unreadableAttachmentNote:
           text.length > 0
             ? null
-            : 'Приложенный текстовый файл оказался пустым.',
+            : 'Не удалось извлечь текст из приложенного файла (возможно, он пустой или содержит только изображения).',
       };
     } catch {
       return {
@@ -182,7 +194,27 @@ export class QuizGenerationService implements OnModuleDestroy {
     }
   }
 
-  private readStreamHead(stream: ReadStream): Promise<string> {
+  private async extractTextByExtension(
+    ext: string,
+    buffer: Buffer,
+  ): Promise<string> {
+    if (ext === '.pdf') {
+      const { text } = await extractText(new Uint8Array(buffer), {
+        mergePages: true,
+      });
+      return text;
+    }
+    if (ext === '.docx') {
+      const { value } = await mammoth.extractRawText({ buffer });
+      return value;
+    }
+    return buffer.toString('utf8');
+  }
+
+  private readStreamBuffer(
+    stream: ReadStream,
+    maxBytes: number,
+  ): Promise<Buffer> {
     return new Promise((resolve, reject) => {
       const chunks: Buffer[] = [];
       let totalBytes = 0;
@@ -191,18 +223,18 @@ export class QuizGenerationService implements OnModuleDestroy {
       const finish = () => {
         if (!settled) {
           settled = true;
-          resolve(Buffer.concat(chunks).toString('utf8'));
+          resolve(Buffer.concat(chunks));
         }
       };
 
       stream.on('data', (chunk: string | Buffer) => {
         const buf = typeof chunk === 'string' ? Buffer.from(chunk) : chunk;
-        const remaining = MAX_EXTRACTED_FILE_BYTES - totalBytes;
+        const remaining = maxBytes - totalBytes;
         if (remaining > 0) {
           chunks.push(buf.subarray(0, remaining));
           totalBytes += Math.min(buf.length, remaining);
         }
-        if (totalBytes >= MAX_EXTRACTED_FILE_BYTES) {
+        if (totalBytes >= maxBytes) {
           stream.destroy();
           finish();
         }

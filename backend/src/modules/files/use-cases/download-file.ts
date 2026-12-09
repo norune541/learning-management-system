@@ -2,9 +2,11 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import type { ReadStream } from 'node:fs';
 import type { AuthenticatedUser } from '../../../common/types/authenticated-user.js';
+import { AuditService } from '../../audit/audit.service.js';
 import { FileStorageService } from '../file-storage.service.js';
 import { FilesDao } from '../files.dao.js';
 
@@ -20,6 +22,7 @@ export class DownloadFileUseCase {
   constructor(
     private readonly filesDao: FilesDao,
     private readonly storage: FileStorageService,
+    @Optional() private readonly audit?: AuditService,
   ) {}
 
   async execute(
@@ -31,9 +34,28 @@ export class DownloadFileUseCase {
       throw new NotFoundException('File not found');
     }
 
-    await this.assertCanAccess(user, file);
+    try {
+      await this.assertCanAccess(user, file);
+    } catch (error) {
+      if (error instanceof ForbiddenException) {
+        void this.audit?.log({
+          actorId: user.userId,
+          action: 'FILE_DOWNLOAD',
+          entityType: 'StoredFile',
+          entityId: fileId,
+          outcome: 'DENIED',
+        });
+      }
+      throw error;
+    }
 
     const stream = await this.storage.openReadStream(file.storageKey);
+    void this.audit?.log({
+      actorId: user.userId,
+      action: 'FILE_DOWNLOAD',
+      entityType: 'StoredFile',
+      entityId: fileId,
+    });
     return {
       stream,
       originalName: file.originalName,

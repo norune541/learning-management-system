@@ -4,10 +4,12 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import type { SubmitQuizAttemptDto } from '@ktech/shared';
 import type { AuthenticatedUser } from '../../../common/types/authenticated-user.js';
 import { QuizStatus } from '../../../generated/prisma/enums.js';
+import { AuditService } from '../../audit/audit.service.js';
 import type { QuizAttemptDto } from '../dto/quiz.dto.js';
 import { QuizDao } from '../quiz.dao.js';
 import { toQuizAttemptDto, toStringArray } from './quiz-mapper.js';
@@ -28,7 +30,10 @@ function buildAttemptRecommendation(
 
 @Injectable()
 export class SubmitQuizAttemptUseCase {
-  constructor(private readonly quizDao: QuizDao) {}
+  constructor(
+    private readonly quizDao: QuizDao,
+    @Optional() private readonly audit?: AuditService,
+  ) {}
 
   async execute(
     user: AuthenticatedUser,
@@ -102,6 +107,14 @@ export class SubmitQuizAttemptUseCase {
       totalQuestions,
       scorePercent,
       recommendation,
+    });
+
+    void this.audit?.log({
+      actorId: user.userId,
+      action: 'QUIZ_ATTEMPT_SUBMITTED',
+      entityType: 'Quiz',
+      entityId: quiz.id,
+      metadata: { scorePercent, correctCount, totalQuestions },
     });
 
     return toQuizAttemptDto(created, quiz.questions);

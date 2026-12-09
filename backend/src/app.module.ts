@@ -5,6 +5,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 
 import { envSchema } from './config/env.js';
 import { AssistantModule } from './modules/assistant/assistant.module.js';
+import { AuditModule } from './modules/audit/audit.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { ClaudeModule } from './modules/claude/claude.module.js';
 import { FilesModule } from './modules/files/files.module.js';
@@ -23,6 +24,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
       validate: (config) => envSchema.parse(config),
     }),
     PrismaModule,
+    AuditModule,
     UserModule,
     AuthModule,
     HealthModule,

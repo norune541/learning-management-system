@@ -1,6 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { env } from '../../../config/env.js';
 import type { AuthenticatedUser } from '../../../common/types/authenticated-user.js';
+import { AuditService } from '../../audit/audit.service.js';
 import type { FileMetadataDto, UploadedFilePayload } from '../dto/file.dto.js';
 import { FileStorageService } from '../file-storage.service.js';
 import { validateUploadedFile } from '../file-validation.js';
@@ -11,6 +12,7 @@ export class UploadFileUseCase {
   constructor(
     private readonly filesDao: FilesDao,
     private readonly storage: FileStorageService,
+    @Optional() private readonly audit?: AuditService,
   ) {}
 
   async execute(
@@ -31,6 +33,14 @@ export class UploadFileUseCase {
         mimeType: validated.mimeType,
         sizeBytes: validated.sizeBytes,
         sha256: validated.sha256,
+      });
+
+      void this.audit?.log({
+        actorId: user.userId,
+        action: 'FILE_UPLOADED',
+        entityType: 'StoredFile',
+        entityId: saved.id,
+        metadata: { mimeType: saved.mimeType, sizeBytes: saved.sizeBytes },
       });
 
       return {
