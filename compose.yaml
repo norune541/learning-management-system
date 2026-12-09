@@ -1,0 +1,92 @@
+services:
+  db:
+    image: postgres:16.15-alpine3.23
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ktech}
+      POSTGRES_USER: ${POSTGRES_USER:-ktech}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in env file}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  migrate:
+    image: ktech-migrate:local
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: build
+    working_dir: /app/backend
+    command:
+      ['bunx', 'prisma', 'migrate', 'deploy', '--config', 'prisma7.config.ts']
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ktech}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in env file}@db:5432/${POSTGRES_DB:-ktech}?schema=public
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: 'no'
+
+  backend:
+    image: ktech-backend:local
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: production
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ktech}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in env file}@db:5432/${POSTGRES_DB:-ktech}?schema=public
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in env file}
+      JWT_EXPIRES_IN_SECONDS: ${JWT_EXPIRES_IN_SECONDS:-86400}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-3-5-haiku-latest}
+    ports:
+      - '127.0.0.1:${BACKEND_PORT:-3000}:3000'
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'bun',
+          '-e',
+          "fetch('http://localhost:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  frontend:
+    image: ktech-frontend:local
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      target: production
+      args:
+        VITE_API_URL: /api
+    ports:
+      - '${FRONTEND_PORT:-80}:80'
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://localhost:80/ || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

@@ -1,0 +1,35 @@
+{
+  "name": "ktech",
+  "author": "Ken",
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "backend:dev": "bun --filter @ktech/backend start:dev",
+    "backend:build": "bun --filter @ktech/backend build",
+    "backend:start": "bun --filter @ktech/backend start",
+    "backend:format": "bun --filter @ktech/backend format",
+    "backend:lint": "bun --filter @ktech/backend lint",
+    "backend:test": "bun --filter @ktech/backend test",
+    "frontend:dev": "bun --filter @ktech/frontend dev",
+    "frontend:build": "bun --filter @ktech/frontend build",
+    "frontend:lint": "bun --filter @ktech/frontend lint",
+    "frontend:test": "bun --filter @ktech/frontend test",
+    "frontend:preview": "bun --filter @ktech/frontend preview",
+    "shared:build": "bun run --filter @ktech/shared build",
+    "api:generate": "bunx openapi-typescript http://localhost:3000/api-json -o shared/src/types/api.d.ts"
+  },
+  "workspaces": [
+    "backend",
+    "frontend",
+    "shared"
+  ],
+  "devDependencies": {
+    "@types/bun": "^1.4.2",
+    "openapi-typescript": "^7.13.0",
+    "typescript": "6"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

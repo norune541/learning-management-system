@@ -1,0 +1,14 @@
+.git
+.agents
+.codex
+**/node_modules
+**/dist
+**/build
+**/coverage
+**/.cache
+**/.vite
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+!**/.env.example
+**/*.log

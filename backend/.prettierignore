@@ -1,0 +1,49 @@
+# Dependencies
+**/node_modules/
+**/.pnp/
+**/.yarn/
+**/.pnpm-store/
+
+# Build outputs
+**/dist/
+**/build/
+**/out/
+**/target/
+
+# Generated files
+**/generated/
+**/coverage/
+**/*.generated.*
+**/prisma/generated/
+
+# Cache
+**/.cache/
+**/.turbo/
+**/.vite/
+**/.eslintcache
+
+# Environment and secrets
+**/.env
+**/.env.*
+!**/.env.example
+**/secrets/
+**/.secrets/
+
+# Logs
+**/*.log
+**/logs/
+
+# Temporary files
+**/tmp/
+**/temp/
+**/*.tmp
+**/*.temp
+**/*.swp
+**/*.swo
+
+# Lockfiles
+**/bun.lock
+**/bun.lockb
+**/package-lock.json
+**/pnpm-lock.yaml
+**/yarn.lock
