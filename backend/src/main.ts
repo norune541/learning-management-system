@@ -24,9 +24,9 @@ async function bootstrap() {
   app.useGlobalPipes(new StandardSchemaValidationPipe());
 
   const swaggerConfig = new DocumentBuilder()
-    .setTitle('Kids in Tech API')
+    .setTitle('Global Green Hub API')
     .setDescription(
-      'Kids in Tech LMS API: authentication, learning courses/lessons/materials, homework versioning & reviews, and parent analytics',
+      'Global Green Hub LMS API: authentication, learning courses/lessons/materials, homework versioning & reviews, and parent analytics',
     )
     .setVersion('1.0')
     .addTag('auth', 'Authentication and current user profile')

@@ -43,7 +43,7 @@ export function AdaptiveAuthLayout({
           </div>
 
           <p className="relative z-10 text-sm text-primary-foreground/75">
-            kTech · Starter Workspace
+            Global Green Hub · Лаборатория будущего
           </p>
         </aside>
 

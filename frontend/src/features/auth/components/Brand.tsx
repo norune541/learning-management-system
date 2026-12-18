@@ -5,7 +5,7 @@ export function Brand({ compact = false }: { compact?: boolean }) {
     <Link
       className="flex min-h-11 w-fit items-center gap-2.5 font-semibold tracking-[-0.03em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       to="/"
-      aria-label="kTech — на главную"
+      aria-label="Global Green Hub — на главную"
     >
       <span
         className={`grid place-items-center rounded-xl font-medium ${
@@ -14,9 +14,9 @@ export function Brand({ compact = false }: { compact?: boolean }) {
             : 'size-9 bg-primary text-lg text-primary-foreground'
         }`}
       >
-        K
+        G
       </span>
-      <span className={compact ? 'text-lg' : 'text-xl'}>kTech</span>
+      <span className={compact ? 'text-lg' : 'text-xl'}>Global Green Hub</span>
     </Link>
   );
 }

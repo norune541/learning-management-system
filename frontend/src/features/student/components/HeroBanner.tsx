@@ -6,7 +6,7 @@ type HeroBannerProps = {
   continueTo: string;
 };
 
-function RobotIllustration() {
+export function RobotIllustration() {
   return (
     <div className="relative grid size-36 shrink-0 place-items-center rounded-full bg-primary-foreground/15 sm:size-44">
       <div className="grid size-28 place-items-center rounded-full bg-primary-foreground/15 sm:size-32">

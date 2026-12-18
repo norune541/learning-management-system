@@ -32,7 +32,7 @@ function getPageHeader(pathname: string): { title: string; subtitle: string } {
   }
   return {
     title: 'Привет, юный исследователь!',
-    subtitle: 'Твоё учебное пространство Kids in Tech',
+    subtitle: 'Твоё учебное пространство Global Green Hub',
   };
 }
 

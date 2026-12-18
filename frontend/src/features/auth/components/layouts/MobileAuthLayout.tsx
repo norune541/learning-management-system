@@ -14,7 +14,7 @@ export function MobileAuthLayout({
     <main className="relative flex min-h-svh flex-col overflow-x-clip bg-primary text-foreground">
       <section
         className="relative isolate px-5 pb-10 pt-[max(.75rem,env(safe-area-inset-top))] text-primary-foreground"
-        aria-label={isLogin ? 'Вход в kTech' : 'Создание аккаунта kTech'}
+        aria-label={isLogin ? 'Вход в Global Green Hub' : 'Создание аккаунта Global Green Hub'}
       >
         <div className="flex items-center justify-between gap-2">
           <Brand compact />

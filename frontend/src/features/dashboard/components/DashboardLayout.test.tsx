@@ -43,7 +43,7 @@ describe('DashboardLayout', () => {
   it('renders the student sidebar items, header, and outlet content', () => {
     renderLayout();
 
-    expect(screen.getByText('kids in tech')).toBeTruthy();
+    expect(screen.getByText('Global Green Hub')).toBeTruthy();
     expect(screen.getByText('Мой мир')).toBeTruthy();
     expect(screen.getByText('Мои уроки')).toBeTruthy();
     expect(screen.getByText('Мои задания')).toBeTruthy();

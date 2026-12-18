@@ -80,13 +80,13 @@ export function AppSidebar({ userLabel, role = 'STUDENT' }: AppSidebarProps) {
             if (isMobile) setOpenMobile(false);
           }}
           className="flex w-fit items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          aria-label="Kids in Tech — Мой мир"
+          aria-label="Global Green Hub — Мой мир"
         >
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-base font-bold tracking-tight text-primary-foreground shadow-xs">
-            K!
+            G
           </span>
           <span className="text-xl font-bold tracking-[-0.02em] text-foreground">
-            kids in tech
+            Global Green Hub
           </span>
         </Link>
         <p className="pt-1 text-xs font-medium text-muted-foreground">

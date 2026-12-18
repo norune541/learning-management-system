@@ -72,8 +72,8 @@ describe('auth pages', () => {
   afterEach(() => cleanup());
 
   it.each([
-    { name: 'login', Page: LoginPage, mobileLabel: 'Вход в kTech' },
-    { name: 'signup', Page: SignupPage, mobileLabel: 'Создание аккаунта kTech' },
+    { name: 'login', Page: LoginPage, mobileLabel: 'Вход в Global Green Hub' },
+    { name: 'signup', Page: SignupPage, mobileLabel: 'Создание аккаунта Global Green Hub' },
   ])('$name adapts to mobile and 1920×1080 desktop', ({ Page, mobileLabel }) => {
     setViewport(390, 844);
     const { unmount } = renderPage(Page);
