@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { LogoMark } from '@/common/components/LogoMark';
 
 export function Brand({ compact = false }: { compact?: boolean }) {
   return (
@@ -7,15 +8,7 @@ export function Brand({ compact = false }: { compact?: boolean }) {
       to="/"
       aria-label="Global Green Hub — на главную"
     >
-      <span
-        className={`grid place-items-center rounded-xl font-medium ${
-          compact
-            ? 'size-8 bg-primary-foreground text-base text-primary'
-            : 'size-9 bg-primary text-lg text-primary-foreground'
-        }`}
-      >
-        G
-      </span>
+      <LogoMark className={compact ? 'size-8' : 'size-9'} />
       <span className={compact ? 'text-lg' : 'text-xl'}>Global Green Hub</span>
     </Link>
   );

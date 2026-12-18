@@ -3,6 +3,7 @@ import { ArrowRight, CheckCircle2, Clock, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { LogoMark } from '@/common/components/LogoMark';
 import {
   ASSIGNMENT_STATUS_META,
   ASSISTANT_VISUAL_META,
@@ -89,9 +90,7 @@ export function LandingHero({ isAuthenticated, onOpenDemo }: LandingHeroProps) {
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3.5">
               <div className="flex items-center gap-2.5">
-                <span className="grid size-7 place-items-center rounded-lg bg-primary text-xs font-bold text-primary-foreground">
-                  G
-                </span>
+                <LogoMark className="size-8" />
                 <div className="text-left">
                   <p className="text-sm font-semibold text-foreground">Мой мир · Лаборатория 1</p>
                   <p className="text-xs text-muted-foreground">4 направления активны</p>

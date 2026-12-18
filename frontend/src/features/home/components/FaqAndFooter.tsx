@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { LogoMark } from '@/common/components/LogoMark';
 import { Separator } from '@/components/ui/separator';
 import { RobotIllustration } from '@/features/student/components/HeroBanner';
 import { FAQ_ITEMS } from '../data/landingContent';
@@ -122,9 +123,7 @@ export function FaqAndFooter({ isAuthenticated, onOpenDemo }: FaqAndFooterProps)
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-12">
             <div className="flex flex-col gap-3 lg:col-span-4">
               <div className="flex items-center gap-2.5">
-                <span className="grid size-8 place-items-center rounded-xl bg-primary text-xs font-bold text-primary-foreground">
-                  G
-                </span>
+                <LogoMark className="size-8" />
                 <span className="text-base font-bold text-foreground">Global Green Hub</span>
               </div>
               <p className="max-w-xs text-xs leading-relaxed text-muted-foreground">

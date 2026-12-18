@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowRight, Moon, Sun } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { LogoMark } from '@/common/components/LogoMark';
 
 type LandingHeaderProps = {
   isAuthenticated: boolean;
@@ -46,9 +47,7 @@ export function LandingHeader({ isAuthenticated }: LandingHeaderProps) {
             className="flex min-h-11 shrink-0 items-center gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:gap-2.5"
             aria-label="Global Green Hub — на главную"
           >
-            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-primary text-xs font-bold tracking-tight text-primary-foreground sm:size-9 sm:text-sm">
-              G
-            </span>
+            <LogoMark className="size-8 sm:size-9" />
             <span className="whitespace-nowrap text-sm font-bold tracking-[-0.02em] text-foreground sm:text-base">
               Global Green Hub
             </span>

@@ -1,5 +1,6 @@
 import { BookOpen, Check, Home, Sparkles, Star } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
+import { LogoMark } from '@/common/components/LogoMark';
 import type { UserRoleDto } from '@ktech/shared';
 import {
   Sidebar,
@@ -82,9 +83,7 @@ export function AppSidebar({ userLabel, role = 'STUDENT' }: AppSidebarProps) {
           className="flex w-fit items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           aria-label="Global Green Hub — Мой мир"
         >
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-base font-bold tracking-tight text-primary-foreground shadow-xs">
-            G
-          </span>
+          <LogoMark className="size-10" />
           <span className="text-xl font-bold tracking-[-0.02em] text-foreground">
             Global Green Hub
           </span>
