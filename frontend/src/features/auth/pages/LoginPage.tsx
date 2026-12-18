@@ -1,6 +1,6 @@
-import { Eye, EyeOff, LoaderCircle } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { LoaderCircle, Mail } from 'lucide-react';
+import { useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { loginSchema, type LoginDto } from '@ktech/shared';
@@ -10,10 +10,10 @@ import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { AuthLayout } from '../components/AuthLayout';
+import { PasswordField } from '../components/PasswordField';
 import { useLogin } from '../hooks/auth/useLogin';
 
 export function LoginPage() {
-  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
   const login = useLogin();
 
@@ -32,8 +32,8 @@ export function LoginPage() {
 
   return (
     <AuthLayout
-      title="Вход"
-      description="Войдите в свой аккаунт, чтобы продолжить работу."
+      title="С возвращением!"
+      description="Войди в кабинет Global Green Hub"
       activeRoute="login"
     >
       <form
@@ -41,68 +41,49 @@ export function LoginPage() {
         noValidate
         onSubmit={handleSubmit((values) => login.mutate(values))}
       >
-        <FieldGroup className="gap-5">
+        <FieldGroup className="gap-4">
           {login.error && (
             <Alert variant="destructive" role="alert">
               <AlertDescription>{login.error.message}</AlertDescription>
             </Alert>
           )}
           <Field data-invalid={Boolean(errors.login)}>
-            <FieldLabel className="text-sm font-medium" htmlFor="login">
+            <FieldLabel className="text-xs font-semibold text-foreground" htmlFor="login">
               Логин или электронная почта
             </FieldLabel>
-            <Input
-              {...register('login')}
-              className="h-12 rounded-xl bg-card px-4 text-base min-[840px]:text-sm"
-              id="login"
-              type="text"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              autoComplete="username"
-              placeholder="login или name@example.com"
-              aria-invalid={Boolean(errors.login)}
-              aria-describedby={errors.login ? 'login-identifier-error' : undefined}
-            />
+            <div className="relative">
+              <Mail
+                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <Input
+                {...register('login')}
+                className="h-11 rounded-xl bg-background/50 pl-10 pr-4 text-base sm:text-sm"
+                id="login"
+                type="text"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                autoComplete="username"
+                placeholder="login или name@example.com"
+                aria-invalid={Boolean(errors.login)}
+                aria-describedby={errors.login ? 'login-identifier-error' : undefined}
+              />
+            </div>
             <FieldError id="login-identifier-error">{errors.login?.message}</FieldError>
           </Field>
-          <Field data-invalid={Boolean(errors.password)}>
-            <FieldLabel className="text-sm font-medium" htmlFor="password">
-              Пароль
-            </FieldLabel>
-            <div className="relative">
-              <Input
-                {...register('password')}
-                className="h-12 rounded-xl bg-card px-4 pr-14 text-base min-[840px]:text-sm"
-                id="password"
-                type={showPassword ? 'text' : 'password'}
-                autoComplete="current-password"
-                placeholder="Введите пароль"
-                aria-invalid={Boolean(errors.password)}
-                aria-describedby={
-                  errors.password ? 'login-password-error' : undefined
-                }
-              />
-              <button
-                className="absolute right-1.5 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                type="button"
-                aria-label={showPassword ? 'Скрыть пароль' : 'Показать пароль'}
-                aria-pressed={showPassword}
-                onClick={() => setShowPassword((visible) => !visible)}
-              >
-                {showPassword ? (
-                  <EyeOff aria-hidden="true" />
-                ) : (
-                  <Eye aria-hidden="true" />
-                )}
-              </button>
-            </div>
-            <FieldError id="login-password-error">
-              {errors.password?.message}
-            </FieldError>
-          </Field>
+
+          <PasswordField
+            {...register('password')}
+            id="password"
+            errorId="login-password-error"
+            autoComplete="current-password"
+            placeholder="Введите пароль"
+            errorMessage={errors.password?.message}
+          />
+
           <Button
-            className="h-12 w-full rounded-xl text-base min-[840px]:text-sm"
+            className="mt-1 h-11 w-full rounded-xl text-sm font-semibold shadow-md shadow-primary/25"
             type="submit"
             disabled={login.isPending}
           >
@@ -111,11 +92,21 @@ export function LoginPage() {
             )}
             {login.isPending ? 'Входим…' : 'Войти'}
           </Button>
+
           {login.isSuccess && (
             <p className="text-center text-sm text-primary" role="status">
               Вы вошли как {login.data.user.login}.
             </p>
           )}
+
+          <div className="pt-1 text-center">
+            <Link
+              to="/"
+              className="inline-flex min-h-9 items-center text-xs font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              Вернуться на главную
+            </Link>
+          </div>
         </FieldGroup>
       </form>
     </AuthLayout>

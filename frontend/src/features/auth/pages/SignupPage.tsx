@@ -1,25 +1,19 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useState } from 'react';
+import { LoaderCircle, Mail } from 'lucide-react';
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { Eye, EyeOff, LoaderCircle } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { registerSchema, type RegisterDto } from '@ktech/shared';
 
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from '@/components/ui/field';
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { AuthLayout } from '../components/AuthLayout';
+import { PasswordField } from '../components/PasswordField';
 import { useRegister } from '../hooks/auth/useRegister';
 
 export function SignupPage() {
-  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
   const register = useRegister();
 
@@ -48,7 +42,7 @@ export function SignupPage() {
   return (
     <AuthLayout
       title="Создать аккаунт"
-      description="Зарегистрируйтесь для доступа к приложению."
+      description="Открой 4 направления практики и ИИ-друзей"
       activeRoute="signup"
     >
       <form
@@ -56,22 +50,22 @@ export function SignupPage() {
         noValidate
         onSubmit={handleSubmit(handleRegister)}
       >
-        <FieldGroup className="gap-4">
+        <FieldGroup className="gap-3.5">
           {register.error && (
             <Alert variant="destructive" role="alert">
               <AlertDescription>{register.error.message}</AlertDescription>
             </Alert>
           )}
-          <div className="grid min-w-0 grid-cols-1 gap-4 min-[1120px]:grid-cols-2">
+          <div className="grid min-w-0 grid-cols-1 gap-3.5 sm:grid-cols-2">
             <Field data-invalid={Boolean(errors.firstName)}>
-              <FieldLabel className="text-sm font-medium" htmlFor="first-name">
+              <FieldLabel className="text-xs font-semibold text-foreground" htmlFor="first-name">
                 Имя{' '}
-                <span className="text-muted-foreground">(необязательно)</span>
+                <span className="font-normal text-muted-foreground">(необяз.)</span>
               </FieldLabel>
               <Input
                 {...registerField('firstName')}
                 placeholder="Имя"
-                className="h-12 rounded-xl bg-card px-4 text-base min-[840px]:text-sm"
+                className="h-11 rounded-xl bg-background/50 px-3.5 text-base sm:text-sm"
                 id="first-name"
                 autoComplete="given-name"
                 aria-invalid={Boolean(errors.firstName)}
@@ -84,14 +78,14 @@ export function SignupPage() {
               </FieldError>
             </Field>
             <Field data-invalid={Boolean(errors.lastName)}>
-              <FieldLabel className="text-sm font-medium" htmlFor="last-name">
+              <FieldLabel className="text-xs font-semibold text-foreground" htmlFor="last-name">
                 Фамилия{' '}
-                <span className="text-muted-foreground">(необязательно)</span>
+                <span className="font-normal text-muted-foreground">(необяз.)</span>
               </FieldLabel>
               <Input
                 {...registerField('lastName')}
                 placeholder="Фамилия"
-                className="h-12 rounded-xl bg-card px-4 text-base min-[840px]:text-sm"
+                className="h-11 rounded-xl bg-background/50 px-3.5 text-base sm:text-sm"
                 id="last-name"
                 autoComplete="family-name"
                 aria-invalid={Boolean(errors.lastName)}
@@ -105,69 +99,48 @@ export function SignupPage() {
             </Field>
           </div>
           <Field data-invalid={Boolean(errors.email)}>
-            <FieldLabel className="text-sm font-medium" htmlFor="email">
+            <FieldLabel className="text-xs font-semibold text-foreground" htmlFor="email">
               Электронная почта
             </FieldLabel>
-            <Input
-              {...registerField('email')}
-              className="h-12 rounded-xl bg-card px-4 text-base min-[840px]:text-sm"
-              id="email"
-              type="email"
-              inputMode="email"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              autoComplete="email"
-              placeholder="name@example.com"
-              aria-invalid={Boolean(errors.email)}
-              aria-describedby={
-                errors.email ? 'signup-email-error' : undefined
-              }
-            />
+            <div className="relative">
+              <Mail
+                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <Input
+                {...registerField('email')}
+                className="h-11 rounded-xl bg-background/50 pl-10 pr-4 text-base sm:text-sm"
+                id="email"
+                type="email"
+                inputMode="email"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                autoComplete="email"
+                placeholder="name@example.com"
+                aria-invalid={Boolean(errors.email)}
+                aria-describedby={
+                  errors.email ? 'signup-email-error' : undefined
+                }
+              />
+            </div>
             <FieldError id="signup-email-error">
               {errors.email?.message}
             </FieldError>
           </Field>
-          <Field data-invalid={Boolean(errors.password)}>
-            <FieldLabel className="text-sm font-medium" htmlFor="password">
-              Пароль
-            </FieldLabel>
-            <div className="relative">
-              <Input
-                {...registerField('password')}
-                className="h-12 rounded-xl bg-card px-4 pr-14 text-base min-[840px]:text-sm"
-                id="password"
-                type={showPassword ? 'text' : 'password'}
-                autoComplete="new-password"
-                placeholder="Придумайте пароль"
-                aria-invalid={Boolean(errors.password)}
-                aria-describedby={
-                  errors.password ? 'signup-password-error' : undefined
-                }
-              />
-              <button
-                className="absolute right-1.5 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                type="button"
-                aria-label={showPassword ? 'Скрыть пароль' : 'Показать пароль'}
-                aria-pressed={showPassword}
-                onClick={() => setShowPassword((visible) => !visible)}
-              >
-                {showPassword ? (
-                  <EyeOff aria-hidden="true" />
-                ) : (
-                  <Eye aria-hidden="true" />
-                )}
-              </button>
-            </div>
-            <FieldDescription className="text-xs text-muted-foreground">
-              От 8 до 72 символов.
-            </FieldDescription>
-            <FieldError id="signup-password-error">
-              {errors.password?.message}
-            </FieldError>
-          </Field>
+
+          <PasswordField
+            {...registerField('password')}
+            id="password"
+            errorId="signup-password-error"
+            autoComplete="new-password"
+            placeholder="Придумайте пароль"
+            description="От 8 до 72 символов."
+            errorMessage={errors.password?.message}
+          />
+
           <Button
-            className="h-12 w-full rounded-xl text-base min-[840px]:text-sm"
+            className="mt-1 h-11 w-full rounded-xl text-sm font-semibold shadow-md shadow-primary/25"
             type="submit"
             disabled={register.isPending}
           >
@@ -181,6 +154,15 @@ export function SignupPage() {
               Аккаунт создан для {register.data.user.email}.
             </p>
           )}
+
+          <div className="pt-1 text-center">
+            <Link
+              to="/"
+              className="inline-flex min-h-9 items-center text-xs font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              Вернуться на главную
+            </Link>
+          </div>
         </FieldGroup>
       </form>
     </AuthLayout>
